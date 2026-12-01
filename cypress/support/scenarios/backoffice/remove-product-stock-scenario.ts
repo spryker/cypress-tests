@@ -10,8 +10,11 @@ export class RemoveProductStockScenario {
   @inject(AvailabilityEditPage) private availabilityEditPage: AvailabilityEditPage;
 
   execute = (params: ExecuteParams): void => {
+    cy.intercept('GET', '**/availability-gui/index/availability-table**').as('availabilityVariantTable');
+
     this.availabilityIndexPage.visit();
     this.availabilityIndexPage.update({ query: params.abstractSku, action: ActionEnum.view });
+    cy.wait('@availabilityVariantTable');
 
     this.availabilityViewPage.editFirstVariant();
     this.availabilityEditPage.uncheckFirstStock();
