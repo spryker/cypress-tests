@@ -196,6 +196,7 @@ export class TrackingPage extends YvesPage {
   // Both commands retry until they find what they read: the mounted adapter, then the global of gtag.js. The storefront
   // mounts all its components in one pass, so the other components of the page, e.g. the header search, are ready too.
   waitForGoogleAnalyticsToLoad = (): void => {
+    // eslint-disable-next-line spryker-cypress/no-assertions-in-page-objects -- Wait guard: retries until the storefront has mounted its components.
     this.getGoogleAnalyticsAdapter().should('have.prop', 'isMounted', true);
     cy.window().its(GOOGLE_TAG_LOADED_GLOBAL, { timeout: GOOGLE_TAG_LOAD_TIMEOUT });
   };

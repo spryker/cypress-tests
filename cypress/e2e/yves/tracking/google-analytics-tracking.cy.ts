@@ -57,12 +57,7 @@ describe('google analytics tracking', { tags: ['@yves', '@google-analytics', 'sp
 
   // No consent is stored yet, so the pages of the clearing send no hits that a test could record.
   beforeEach((): void => {
-    cy.resetYvesCookies();
-    customerLoginScenario.execute({
-      email: dynamicFixtures.customer.email,
-      password: staticFixtures.defaultPassword,
-      withoutSession: true,
-    });
+    loginCustomer();
     cartPage.visit();
     cartPage.clearCartIfNotEmpty();
   });
@@ -163,54 +158,59 @@ describe('google analytics tracking', { tags: ['@yves', '@google-analytics', 'sp
     });
   });
 
-  describe('with add_to_cart switched off in the Back Office', (): void => {
-    before((): void => {
-      setUpGoogleAnalyticsTracking([ADD_TO_CART_EVENT]);
+  // Last: it leaves add_to_cart switched off, which the next run's setup switches on again.
+  it('customer placing an order should be tracked with the checkout events and purchase, but not with add_to_cart when it is switched off in the Back Office', (): void => {
+    setUpGoogleAnalyticsTracking([ADD_TO_CART_EVENT]);
+    // The setup left the Back Office open.
+    loginCustomer();
+    trackingPage.grantTrackingConsent([staticFixtures.statisticsConsentPurpose]);
+    const traffic = trackingPage.recordGoogleAnalyticsTraffic();
+
+    // The page the clearing left may still be loading, so the product is searched from a cart page that has loaded.
+    cartPage.visit();
+    trackingPage.waitForGoogleAnalyticsToLoad();
+    catalogPage.openProductPageFromSuggestions({ query: dynamicFixtures.product.sku });
+    trackingPage.waitForGoogleAnalyticsToLoad();
+    productPage.addToCartAndWaitForRequest();
+    checkoutScenario.execute({
+      idCustomerAddress: dynamicFixtures.address.id_customer_address,
+      paymentMethod: getPaymentMethodBasedOnEnv(),
     });
 
-    it('customer placing an order should be tracked with the checkout events and purchase, but not with add_to_cart', (): void => {
-      trackingPage.grantTrackingConsent([staticFixtures.statisticsConsentPurpose]);
-      const traffic = trackingPage.recordGoogleAnalyticsTraffic();
+    cy.wrap(traffic, { timeout: GOOGLE_ANALYTICS_HIT_TIMEOUT }).should((recordedTraffic: GoogleAnalyticsTraffic) => {
+      [BEGIN_CHECKOUT_EVENT, ADD_SHIPPING_INFO_EVENT, ADD_PAYMENT_INFO_EVENT].forEach((eventName: string): void => {
+        const events = trackingPage.getRecordedEvents(recordedTraffic, eventName);
 
-      // The page the clearing left may still be loading, so the product is searched from a cart page that has loaded.
-      cartPage.visit();
-      trackingPage.waitForGoogleAnalyticsToLoad();
-      catalogPage.openProductPageFromSuggestions({ query: dynamicFixtures.product.sku });
-      trackingPage.waitForGoogleAnalyticsToLoad();
-      productPage.addToCartAndWaitForRequest();
-      checkoutScenario.execute({
-        idCustomerAddress: dynamicFixtures.address.id_customer_address,
-        paymentMethod: getPaymentMethodBasedOnEnv(),
+        expect(events, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
+        expectProductEvent(events[0], Number(staticFixtures.productPriceAfterDiscounts));
       });
+      expect(
+        trackingPage.getRecordedEvents(recordedTraffic, ADD_SHIPPING_INFO_EVENT)[0].parameters[SHIPPING_TIER_PARAMETER]
+      ).to.equal(staticFixtures.shippingTier);
+      expect(
+        trackingPage.getRecordedEvents(recordedTraffic, ADD_PAYMENT_INFO_EVENT)[0].parameters[PAYMENT_TYPE_PARAMETER]
+      ).to.equal(staticFixtures.paymentType);
 
-      cy.wrap(traffic, { timeout: GOOGLE_ANALYTICS_HIT_TIMEOUT }).should((recordedTraffic: GoogleAnalyticsTraffic) => {
-        [BEGIN_CHECKOUT_EVENT, ADD_SHIPPING_INFO_EVENT, ADD_PAYMENT_INFO_EVENT].forEach((eventName: string): void => {
-          const events = trackingPage.getRecordedEvents(recordedTraffic, eventName);
+      const purchases = trackingPage.getRecordedEvents(recordedTraffic, PURCHASE_EVENT);
 
-          expect(events, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
-          expectProductEvent(events[0], Number(staticFixtures.productPriceAfterDiscounts));
-        });
-        expect(
-          trackingPage.getRecordedEvents(recordedTraffic, ADD_SHIPPING_INFO_EVENT)[0].parameters[
-            SHIPPING_TIER_PARAMETER
-          ]
-        ).to.equal(staticFixtures.shippingTier);
-        expect(
-          trackingPage.getRecordedEvents(recordedTraffic, ADD_PAYMENT_INFO_EVENT)[0].parameters[PAYMENT_TYPE_PARAMETER]
-        ).to.equal(staticFixtures.paymentType);
-
-        const purchases = trackingPage.getRecordedEvents(recordedTraffic, PURCHASE_EVENT);
-
-        expect(purchases, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
-        expectPurchaseEvent(purchases[0]);
-        // The checkout events are sent after the add, so the add's hit would have been sent by now.
-        expect(
-          trackingPage.getRecordedEvents(recordedTraffic, ADD_TO_CART_EVENT),
-          trackingPage.describeRecordedEvents(recordedTraffic)
-        ).to.have.length(0);
-      });
+      expect(purchases, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
+      expectPurchaseEvent(purchases[0]);
+      // The checkout events are sent after the add, so the add's hit would have been sent by now.
+      expect(
+        trackingPage.getRecordedEvents(recordedTraffic, ADD_TO_CART_EVENT),
+        trackingPage.describeRecordedEvents(recordedTraffic)
+      ).to.have.length(0);
     });
   });
+
+  function loginCustomer(): void {
+    cy.resetYvesCookies();
+    customerLoginScenario.execute({
+      email: dynamicFixtures.customer.email,
+      password: staticFixtures.defaultPassword,
+      withoutSession: true,
+    });
+  }
 
   // Every event is switched on except the given ones, and consent is required, whatever an earlier run left.
   function setUpGoogleAnalyticsTracking(disabledEvents: string[] = []): void {
