@@ -49,6 +49,9 @@ const HEAD_OPENING_TAG_PATTERN = /<head[^>]*>/i;
 const HTML_CONTENT_TYPE = 'text/html';
 // The storefront's item list view tracker writes each card's position in its list here.
 const ITEM_LIST_INDEX_ATTRIBUTE = 'data-item-list-index';
+const PAGE_VIEW_EVENT = 'page_view';
+// GA4 sends the page URL as `dl`.
+const PAGE_LOCATION_PARAMETER = 'dl';
 
 @injectable()
 @autoWired
@@ -159,6 +162,31 @@ export class TrackingPage extends YvesPage {
         }
       });
     });
+  };
+
+  getRecordedEvents = (traffic: GoogleAnalyticsTraffic, eventName: string): GoogleAnalyticsEvent[] =>
+    traffic.events.filter((event: GoogleAnalyticsEvent): boolean => event.name === eventName);
+
+  // The events of one product: a journey through several product pages records the events of every product it shows.
+  getRecordedProductEvents = (
+    traffic: GoogleAnalyticsTraffic,
+    eventName: string,
+    abstractSku: string
+  ): GoogleAnalyticsEvent[] =>
+    this.getRecordedEvents(traffic, eventName).filter((event: GoogleAnalyticsEvent): boolean =>
+      event.items.some((item: GoogleAnalyticsItem): boolean => item.id === abstractSku)
+    );
+
+  getRecordedPageViews = (traffic: GoogleAnalyticsTraffic, pagePath: string): GoogleAnalyticsEvent[] =>
+    this.getRecordedEvents(traffic, PAGE_VIEW_EVENT).filter(
+      (event: GoogleAnalyticsEvent): boolean => new URL(event.parameters[PAGE_LOCATION_PARAMETER]).pathname === pagePath
+    );
+
+  // Names the recorded events for an assertion message, so a failed count shows what was sent instead.
+  describeRecordedEvents = (traffic: GoogleAnalyticsTraffic): string => {
+    const eventNames = traffic.events.map((event: GoogleAnalyticsEvent): string => event.name);
+
+    return `recorded events: ${eventNames.join(', ') || 'none'}`;
   };
 
   getGoogleAnalyticsAdapter = (): Cypress.Chainable => cy.get(this.repository.getGoogleAnalyticsAdapterSelector());
