@@ -193,9 +193,10 @@ export class TrackingPage extends YvesPage {
 
   // The adapter waits at most its gtag-event-timeout for Google Analytics to take an event before the page may navigate,
   // so an action taken before gtag.js has loaded can lose its hit. Called on every page before the action under test.
-  // Both commands retry until they find what they read: the adapter element, then the global of gtag.js.
+  // Both commands retry until they find what they read: the mounted adapter, then the global of gtag.js. The storefront
+  // mounts all its components in one pass, so the other components of the page, e.g. the header search, are ready too.
   waitForGoogleAnalyticsToLoad = (): void => {
-    this.getGoogleAnalyticsAdapter();
+    this.getGoogleAnalyticsAdapter().should('have.prop', 'isMounted', true);
     cy.window().its(GOOGLE_TAG_LOADED_GLOBAL, { timeout: GOOGLE_TAG_LOAD_TIMEOUT });
   };
 

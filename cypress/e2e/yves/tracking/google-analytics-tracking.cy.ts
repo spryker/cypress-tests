@@ -122,12 +122,8 @@ describe('google analytics tracking', { tags: ['@yves', '@google-analytics', 'sp
 
     trackingPage.openFirstItemListCard(staticFixtures.categoryListIdPrefix);
     trackingPage.waitForGoogleAnalyticsToLoad();
-    catalogPage.openProductPageFromSuggestions({ query: dynamicFixtures.product.sku });
-    trackingPage.waitForGoogleAnalyticsToLoad();
-    productPage.addToCartAndWaitForRequest();
-    cartPage.visitAndWaitForCartItems();
-    trackingPage.waitForGoogleAnalyticsToLoad();
 
+    // The product page sends the click; it is waited for before the page is left.
     cy.wrap(traffic, { timeout: GOOGLE_ANALYTICS_HIT_TIMEOUT }).should((recordedTraffic: GoogleAnalyticsTraffic) => {
       const listView = trackingPage.getRecordedEvents(recordedTraffic, VIEW_ITEM_LIST_EVENT)[0];
       const selectItems = trackingPage.getRecordedEvents(recordedTraffic, SELECT_ITEM_EVENT);
@@ -137,14 +133,28 @@ describe('google analytics tracking', { tags: ['@yves', '@google-analytics', 'sp
       expect(selectItems[0].items).to.have.length(1);
       expect(selectItems[0].items[0].id).to.equal(listView.items[0].id);
       expect(selectItems[0].items[0].index).to.equal(FIRST_LIST_POSITION);
+    });
 
-      // The product opened from the list sends its own view_item, so the events of the fixture product are picked.
-      [VIEW_ITEM_EVENT, ADD_TO_CART_EVENT].forEach((eventName: string): void => {
-        const events = trackingPage.getRecordedProductEvents(recordedTraffic, eventName, abstractSku);
+    // The header search of the product page opened from the list sends no suggestion request in b2b-mp, so the product is
+    // searched from the cart page, as in the other tests. The cart is still empty, so its page sends no view_cart.
+    cartPage.visit();
+    trackingPage.waitForGoogleAnalyticsToLoad();
+    catalogPage.openProductPageFromSuggestions({ query: dynamicFixtures.product.sku });
+    trackingPage.waitForGoogleAnalyticsToLoad();
+    productPage.addToCartAndWaitForRequest();
+    cartPage.visitAndWaitForCartItems();
+    trackingPage.waitForGoogleAnalyticsToLoad();
 
-        expect(events, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
-        expectProductEvent(events[0]);
-      });
+    cy.wrap(traffic, { timeout: GOOGLE_ANALYTICS_HIT_TIMEOUT }).should((recordedTraffic: GoogleAnalyticsTraffic) => {
+      // The product opened from the list sends its own view_item, so the events of the fixture product are picked. The
+      // product page is shown again after the add, e.g. b2b-mp reloads it, so its view_item can be sent twice.
+      const viewItems = trackingPage.getRecordedProductEvents(recordedTraffic, VIEW_ITEM_EVENT, abstractSku);
+      const addToCarts = trackingPage.getRecordedProductEvents(recordedTraffic, ADD_TO_CART_EVENT, abstractSku);
+
+      expect(viewItems, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length.greaterThan(0);
+      expectProductEvent(viewItems[0]);
+      expect(addToCarts, trackingPage.describeRecordedEvents(recordedTraffic)).to.have.length(1);
+      expectProductEvent(addToCarts[0]);
 
       const viewCarts = trackingPage.getRecordedEvents(recordedTraffic, VIEW_CART_EVENT);
 
@@ -162,6 +172,9 @@ describe('google analytics tracking', { tags: ['@yves', '@google-analytics', 'sp
       trackingPage.grantTrackingConsent([staticFixtures.statisticsConsentPurpose]);
       const traffic = trackingPage.recordGoogleAnalyticsTraffic();
 
+      // The page the clearing left may still be loading, so the product is searched from a cart page that has loaded.
+      cartPage.visit();
+      trackingPage.waitForGoogleAnalyticsToLoad();
       catalogPage.openProductPageFromSuggestions({ query: dynamicFixtures.product.sku });
       trackingPage.waitForGoogleAnalyticsToLoad();
       productPage.addToCartAndWaitForRequest();
