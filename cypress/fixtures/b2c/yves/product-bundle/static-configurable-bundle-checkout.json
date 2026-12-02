@@ -4,7 +4,8 @@
   "firstConfiguration": [
     {
       "slotName": "Slot 5",
-      "productPosition": 0
+      "productPosition": 0,
+      "excludedProductIdentifiers": ["021_21081475", "036_17360368"]
     },
     {
       "slotName": "Slot 6",
@@ -14,7 +15,8 @@
   "secondConfiguration": [
     {
       "slotName": "Slot 5",
-      "productPosition": 1
+      "productPosition": 1,
+      "excludedProductIdentifiers": ["021_21081475", "036_17360368"]
     },
     {
       "slotName": "Slot 6",

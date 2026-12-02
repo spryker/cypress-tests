@@ -17,7 +17,19 @@ export class BundleConfiguratorRepository {
       `[data-qa="component configurator-product"]:contains("${productIdentifier}"), ` +
         `[data-qa="component configurator-product"]:has(input[type="hidden"][value="${productIdentifier}"])`
     );
-  getConfiguratorProducts = (): Cypress.Chainable => cy.get('[data-qa="component configurator-product"]');
+  getConfiguratorProducts = (excludedProductIdentifiers: string[] = []): Cypress.Chainable => {
+    const configuratorProducts = cy.get('[data-qa="component configurator-product"]');
+
+    if (!excludedProductIdentifiers.length) {
+      return configuratorProducts;
+    }
+
+    return configuratorProducts.not(
+      excludedProductIdentifiers
+        .map((productIdentifier) => `:has(input[type="hidden"][value="${productIdentifier}"])`)
+        .join(', ')
+    );
+  };
   getConfiguratorProductSelectButtonSelector = (): string => 'button';
   getAddToCartButton = (): Cypress.Chainable =>
     cy.get('form[name="configurator_state_form"][action*="add-to-cart"] button');

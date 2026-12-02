@@ -23,7 +23,9 @@ export class BundleConfiguratorPage extends YvesPage {
     const configuratorProduct =
       params.productIdentifier !== undefined
         ? this.repository.getConfiguratorProduct(params.productIdentifier).first()
-        : this.repository.getConfiguratorProducts().eq(params.productPosition ?? 0);
+        : this.repository
+            .getConfiguratorProducts(params.excludedProductIdentifiers)
+            .eq(params.productPosition ?? 0);
 
     configuratorProduct.find(this.repository.getConfiguratorProductSelectButtonSelector()).first().click();
   };
@@ -41,4 +43,5 @@ interface SelectSlotProductParams {
   slotName: string;
   productIdentifier?: string;
   productPosition?: number;
+  excludedProductIdentifiers?: string[];
 }

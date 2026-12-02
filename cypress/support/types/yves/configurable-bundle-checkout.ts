@@ -15,4 +15,5 @@ export interface BundleSlotSelection {
   slotName: string;
   productIdentifier?: string;
   productPosition?: number;
+  excludedProductIdentifiers?: string[];
 }
