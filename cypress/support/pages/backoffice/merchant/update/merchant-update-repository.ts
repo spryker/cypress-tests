@@ -17,7 +17,8 @@ export class MerchantUpdateRepository {
 
   getMerchantUserActivateButtonSelector = (): string => 'a[href*="status=active"]';
 
-  // Deactivating a merchant user sets it to the blocked status; the table then labels it Deactivated.
+  // Deactivating a merchant user sets it to the blocked status; the table then labels it Deactivated
+  // (Inactive since spryker/merchant-user-gui 1.8.2).
   getMerchantUserDeactivateButtonSelector = (): string => 'a[href*="status=blocked"]';
 
   getMerchantUserDeleteButtonSelector = (): string => '[data-qa="delete-button"]';
