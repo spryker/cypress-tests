@@ -17,8 +17,8 @@ describe(
     tags: ['@yves', 'configurable-product', 'product', 'cart', 'spryker-core', 'spryker-core-back-office'],
   },
   (): void => {
-    if (Cypress.env('repositoryId') !== 'suite') {
-      it.skip('skipped because only the suite wires the configurable product configurator', () => {});
+    if (!['suite', 'b2b-mp'].includes(Cypress.env('repositoryId'))) {
+      it.skip('skipped because only suite and b2b-mp wire the configurable product configurator', () => {});
 
       return;
     }
