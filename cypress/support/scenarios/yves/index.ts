@@ -15,3 +15,4 @@ export * from './impersonate-customer-scenario';
 export * from './open-product-detail-page-on-store-scenario';
 export * from './wait-for-storefront-url-scenario';
 export * from './configure-bundle-scenario';
+export * from './google-analytics-tracking-setup-scenario';

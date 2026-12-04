@@ -53,3 +53,4 @@ export * from './multistore';
 export * from './product-offer';
 export * from './login-brute-force-protection';
 export * from './wishlist';
+export * from './google-analytics-tracking';

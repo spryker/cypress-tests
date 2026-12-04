@@ -10,6 +10,8 @@ const CONFIGURE_BUTTON_RELOAD_INTERVAL_MS = 3000;
 const AVAILABILITY_WIDGET_SELECTOR = '[data-qa="component product-availability-widget"]';
 const CLASSIC_B2B_OUT_OF_STOCK_ALERT_SELECTOR = '[data-qa="component product-configurator"] .text-alert';
 const IN_STOCK_QUANTITY_PATTERN = /\d+(\.\d+)?\s+in stock/;
+// A busy environment can take longer than the default timeouts to send and answer the request that adds the product.
+const ADD_TO_CART_REQUEST_TIMEOUT_MS = 30000;
 
 @injectable()
 @autoWired
@@ -24,6 +26,16 @@ export class ProductPage extends YvesPage {
     }
 
     this.repository.getAddToCartButton().click({ force: true });
+  };
+
+  // The next page visit would cancel the request that adds the product, so the request is waited for.
+  addToCartAndWaitForRequest = (params?: AddToCartParams): void => {
+    cy.intercept('POST', '**/cart/add/**').as('productPageCartAdd');
+    this.addToCart(params);
+    cy.wait('@productPageCartAdd', {
+      requestTimeout: ADD_TO_CART_REQUEST_TIMEOUT_MS,
+      responseTimeout: ADD_TO_CART_REQUEST_TIMEOUT_MS,
+    });
   };
 
   getAddToCartSuccessMessage = (): string => {
