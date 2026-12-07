@@ -36,6 +36,19 @@ export class SspDashboardPage extends YvesPage {
 
   getPlaceholderImage = (): string => this.repository.getPlaceholderImage();
 
+  getAssetPreviewImageSource = ($assetPreview: JQuery<HTMLElement>): Cypress.Chainable => {
+    const $nativeImage = $assetPreview.find(this.repository.getAssetPreviewNativeImageSelector());
+
+    if ($nativeImage.length) {
+      return cy.wrap($nativeImage).invoke('attr', 'src');
+    }
+
+    return cy
+      .wrap($assetPreview)
+      .find(this.repository.getAssetPreviewBackgroundImageSelector())
+      .invoke('css', 'background-image');
+  };
+
   getFilesBlock = (): Cypress.Chainable => this.repository.getFilesBlock();
 
   getFilesBlockTitle = (): Cypress.Chainable => this.repository.getFilesBlockTitle();

@@ -43,6 +43,12 @@ export class B2bMpSspDashboardManagementRepository implements SspDashboardManage
   getPlaceholderImage(): string {
     return 'image-placeholder.png';
   }
+  getAssetPreviewNativeImageSelector(): string {
+    return 'lazy-image[is-native-lazy-loading] img';
+  }
+  getAssetPreviewBackgroundImageSelector(): string {
+    return 'lazy-image div';
+  }
   getFilesBlock(): Chainable {
     return cy.get('[data-qa="component dashboard-table dashboard-table-table-files"]');
   }
