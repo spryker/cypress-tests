@@ -124,10 +124,9 @@ describe(
         }
 
         if (!matchingAsset.image) {
-          cy.wrap($element)
-            .find('lazy-image div')
-            .should('have.css', 'background-image')
-            .and('have.string', sspDashboardPage.getPlaceholderImage());
+          sspDashboardPage
+            .getAssetPreviewImageSource($element)
+            .should('have.string', sspDashboardPage.getPlaceholderImage());
         }
       });
     });
