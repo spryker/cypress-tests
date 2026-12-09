@@ -2,9 +2,14 @@
 
 The Storefront API Codeception tests that suite and the demoshops share. They live in
 spryker/cypress-tests next to the Cypress tests, so a consumer gets them from the
-`spryker/cypress-tests` dev dependency it already has: Composer installs the package into
-`tests/cypress-tests/` at the commit `composer.lock` pins, and the consumer's CI runs these suites
-against its own application.
+`spryker/cypress-tests` dev dependency it already has, at the commit `composer.lock` pins, and the
+consumer's CI runs these suites against its own application.
+
+The package is reached at `tests/cypress-tests/` in every consumer, which is the path used below.
+Suite installs it into `vendor/spryker/cypress-tests/` and links it there from the Composer
+`post-install-cmd` (`tools/cypress/link-cypress-tests.sh`); a demoshop that still maps the
+`spryker-test` type with `installer-paths` installs it there directly. With the link, an install that
+runs with `--no-scripts` leaves `tests/cypress-tests/` missing, and the suites with it.
 
 ## Layout
 
@@ -43,9 +48,9 @@ vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/
 The Storefront suites run on the host lane over SQLite with `APPLICATION_ENV=devtest`, the same way
 suite runs its own API Platform suites.
 
-`api:contract:coverage` scans the consumer's `tests/` directory recursively, so it counts the
-annotations of these tests only when the dev dependencies are installed. The gate loads each test
-file by hand, and some tests use a trait next to them, so it also needs the autoloader in
+`api:contract:coverage` scans the consumer's `tests/` directory recursively, following the link, so
+it counts the annotations of these tests only when the dev dependencies are installed. The gate
+loads each test file by hand, and some tests use a trait next to them, so it also needs the autoloader in
 `api/bootstrap.php`, which only Codeception loads on its own. The consumer loads it from an
 `autoload-dev` `files` entry, only when the package is installed. Suite does it in
 `test-autoload.php`:
