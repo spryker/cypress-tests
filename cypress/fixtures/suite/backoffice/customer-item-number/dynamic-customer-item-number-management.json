@@ -13,23 +13,11 @@
           "arguments": [{ "status": "approved", "is_active": true }]
         },
         { "type": "helper", "name": "haveFullProduct", "key": "productToCreate", "arguments": [{}, { "idTaxSet": 1 }] },
-        {
-          "type": "helper",
-          "name": "haveFullProduct",
-          "key": "productToCreateNext",
-          "arguments": [{}, { "idTaxSet": 1 }]
-        },
         { "type": "helper", "name": "haveFullProduct", "key": "productToEdit", "arguments": [{}, { "idTaxSet": 1 }] },
         {
           "type": "helper",
           "name": "haveFullProduct",
-          "key": "productToDeactivate",
-          "arguments": [{}, { "idTaxSet": 1 }]
-        },
-        {
-          "type": "helper",
-          "name": "haveFullProduct",
-          "key": "productToActivate",
+          "key": "productToChangeStatus",
           "arguments": [{}, { "idTaxSet": 1 }]
         },
         {
@@ -48,26 +36,13 @@
         {
           "type": "helper",
           "name": "haveCustomerItemNumberWithResolvedOwner",
-          "key": "customerItemNumberToDeactivate",
+          "key": "customerItemNumberToChangeStatus",
           "arguments": [
             {
               "idCompany": "#company.id_company",
-              "idProductConcrete": "#productToDeactivate.id_product_concrete",
-              "itemNumber": "CIN-DEACTIVATE-1",
+              "idProductConcrete": "#productToChangeStatus.id_product_concrete",
+              "itemNumber": "CIN-STATUS-1",
               "isActive": true
-            }
-          ]
-        },
-        {
-          "type": "helper",
-          "name": "haveCustomerItemNumberWithResolvedOwner",
-          "key": "customerItemNumberToActivate",
-          "arguments": [
-            {
-              "idCompany": "#company.id_company",
-              "idProductConcrete": "#productToActivate.id_product_concrete",
-              "itemNumber": "CIN-ACTIVATE-1",
-              "isActive": false
             }
           ]
         }

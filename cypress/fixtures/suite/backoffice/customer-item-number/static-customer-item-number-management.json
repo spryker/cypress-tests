@@ -1,8 +1,5 @@
 {
   "defaultPassword": "change123",
   "itemNumberToCreate": "CIN-CREATE-1",
-  "itemNumberToCreateNext": "CIN-CREATE-2",
-  "itemNumberAfterEdit": "CIN-EDIT-2",
-  "activeStatusLabel": "Active",
-  "inactiveStatusLabel": "Inactive"
+  "itemNumberAfterEdit": "CIN-EDIT-2"
 }

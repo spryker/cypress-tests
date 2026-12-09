@@ -11,14 +11,6 @@ export class CustomerItemNumberFormPage extends BackofficePage {
 
   protected PAGE_URL = '/product-experience-management/customer-item-number/create';
 
-  getCreatePageUrl = (): string => this.PAGE_URL;
-
-  getReadOnlyRows = (): Cypress.Chainable => this.repository.getReadOnlyRows();
-
-  getSuccessMessage = (): Cypress.Chainable => this.repository.getSuccessMessage();
-
-  getItemNumberInput = (): Cypress.Chainable => this.repository.getItemNumberInput();
-
   selectCompany = (companyName: string): void => {
     this.selectFromAutocomplete({
       getSelect: this.repository.getCompanySelect,
@@ -60,10 +52,6 @@ export class CustomerItemNumberFormPage extends BackofficePage {
 
   save = (): void => {
     this.repository.getSaveButton().click();
-  };
-
-  saveAndAddAnother = (): void => {
-    this.repository.getSaveAndAddAnotherButton().click();
   };
 
   /**

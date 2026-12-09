@@ -27,18 +27,6 @@ export class SuiteCustomerItemNumberFormRepository implements CustomerItemNumber
     return cy.get('[data-qa="submit-button"]');
   }
 
-  getSaveAndAddAnotherButton(): Cypress.Chainable {
-    return cy.get('[data-qa="submit-and-add-another-button"]');
-  }
-
-  getReadOnlyRows(): Cypress.Chainable {
-    return cy.get('[data-qa="customer-item-number-read-only"]');
-  }
-
-  getSuccessMessage(): Cypress.Chainable {
-    return cy.get('[data-qa="success-message"]');
-  }
-
   getCompanySuggestUrl(): string {
     return '**/company-gui/suggest*';
   }

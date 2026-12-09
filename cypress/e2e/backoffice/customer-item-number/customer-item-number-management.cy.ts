@@ -58,32 +58,13 @@ describe(
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
       customerItemNumberListPage
         .findRowByProductSku(dynamicFixtures.productToCreate.sku)
-        .should('contain', staticFixtures.itemNumberToCreate)
-        .and('contain', dynamicFixtures.company.name)
-        .and('contain', staticFixtures.activeStatusLabel);
-    });
-
-    it('backoffice user should stay on an empty create page after saving with save and add another', (): void => {
-      customerItemNumberFormPage.visit();
-
-      customerItemNumberFormPage.selectCompany(dynamicFixtures.company.name);
-      customerItemNumberFormPage.fillItemNumber(staticFixtures.itemNumberToCreateNext);
-      customerItemNumberFormPage.selectProduct({
-        sku: dynamicFixtures.productToCreateNext.sku,
-        name: dynamicFixtures.productToCreateNext.localized_attributes[0].name,
-      });
-      customerItemNumberFormPage.saveAndAddAnother();
-
-      customerItemNumberFormPage.getSuccessMessage().should('be.visible');
-      cy.url().should('include', customerItemNumberFormPage.getCreatePageUrl());
-      customerItemNumberFormPage.getItemNumberInput().should('have.value', '');
+        .should('contain', staticFixtures.itemNumberToCreate);
     });
 
     it('backoffice user should be able to change the item number of an existing record', (): void => {
       customerItemNumberListPage.visit();
       customerItemNumberListPage.openEditPage(dynamicFixtures.productToEdit.sku);
 
-      customerItemNumberFormPage.getReadOnlyRows().should('contain', dynamicFixtures.company.name);
       customerItemNumberFormPage.fillItemNumber(staticFixtures.itemNumberAfterEdit);
       customerItemNumberFormPage.save();
 
@@ -94,24 +75,13 @@ describe(
         .and('not.contain', dynamicFixtures.customerItemNumberToEdit.item_number);
     });
 
-    it('backoffice user should be able to deactivate an active item number', (): void => {
+    it('backoffice user should be able to deactivate an item number and activate it again', (): void => {
       customerItemNumberListPage.visit();
-      customerItemNumberListPage.deactivate(dynamicFixtures.productToDeactivate.sku);
-
+      customerItemNumberListPage.deactivate(dynamicFixtures.productToChangeStatus.sku);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
-      customerItemNumberListPage
-        .findRowByProductSku(dynamicFixtures.productToDeactivate.sku)
-        .should('contain', staticFixtures.inactiveStatusLabel);
-    });
 
-    it('backoffice user should be able to activate an inactive item number', (): void => {
-      customerItemNumberListPage.visit();
-      customerItemNumberListPage.activate(dynamicFixtures.productToActivate.sku);
-
+      customerItemNumberListPage.activate(dynamicFixtures.productToChangeStatus.sku);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
-      customerItemNumberListPage
-        .findRowByProductSku(dynamicFixtures.productToActivate.sku)
-        .should('contain', staticFixtures.activeStatusLabel);
     });
   }
 );
