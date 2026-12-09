@@ -1,6 +1,6 @@
-# API Platform tests
+# API tests
 
-The API Platform Storefront API Codeception tests that suite and the demoshops share. They live in
+The Storefront API Codeception tests that suite and the demoshops share. They live in
 spryker/cypress-tests next to the Cypress tests, so a consumer gets them from the
 `spryker/cypress-tests` dev dependency it already has: Composer installs the package into
 `tests/cypress-tests/` at the commit `composer.lock` pins, and the consumer's CI runs these suites
@@ -8,7 +8,7 @@ against its own application.
 
 ## Layout
 
-Paths below are relative to `api-platform/`.
+Paths below are relative to `api/`.
 
 ```
 bootstrap.php                                   Autoloads the SprykerApiPlatformTest namespace
@@ -36,8 +36,8 @@ tests/SprykerApiPlatformTest/Glue/<Module>/
 The consumer runs each module configuration on its own:
 
 ```bash
-vendor/bin/codecept build -c tests/cypress-tests/api-platform/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml
-vendor/bin/codecept run -c tests/cypress-tests/api-platform/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml StorefrontApiIntegration
+vendor/bin/codecept build -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml
+vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml StorefrontApiIntegration
 ```
 
 The Storefront suites run on the host lane over SQLite with `APPLICATION_ENV=devtest`, the same way
@@ -46,12 +46,12 @@ suite runs its own API Platform suites.
 `api:contract:coverage` scans the consumer's `tests/` directory recursively, so it counts the
 annotations of these tests only when the dev dependencies are installed. The gate loads each test
 file by hand, and some tests use a trait next to them, so it also needs the autoloader in
-`api-platform/bootstrap.php`, which only Codeception loads on its own. The consumer loads it from an
+`api/bootstrap.php`, which only Codeception loads on its own. The consumer loads it from an
 `autoload-dev` `files` entry, only when the package is installed. Suite does it in
 `test-autoload.php`:
 
 ```php
-$apiPlatformTestsBootstrap = __DIR__ . '/tests/cypress-tests/api-platform/bootstrap.php';
+$apiPlatformTestsBootstrap = __DIR__ . '/tests/cypress-tests/api/bootstrap.php';
 if (file_exists($apiPlatformTestsBootstrap)) {
     require_once $apiPlatformTestsBootstrap;
 }
@@ -76,7 +76,7 @@ removed or renamed route is not hidden behind a skip. A demoshop leaves it unset
 The helper's own tests run without an application:
 
 ```bash
-vendor/bin/codecept run -c tests/cypress-tests/api-platform/tests/SprykerApiPlatformTest/Glue/ApiPlatform/codeception.yml Unit
+vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/ApiPlatform/codeception.yml Unit
 ```
 
 ## Changing a test together with the API

@@ -3,7 +3,7 @@
 /**
  * Codeception bootstrap of the API Platform tests in spryker/cypress-tests.
  *
- * Every suite configuration under api-platform/ names this file as its `bootstrap`, so the
+ * Every suite configuration under api/ names this file as its `bootstrap`, so the
  * consuming application never has to map the test namespace in its own composer.json. The
  * consumer's Composer autoloader is already registered when Codeception loads this file; this
  * loader only adds the SprykerApiPlatformTest namespace on top of it.
@@ -11,7 +11,7 @@
  * Codeception itself maps only the `_support` directory of the configuration it runs. A class
  * from another module's `_support` directory (a helper several modules share) needs this loader:
  * `SprykerApiPlatformTest\<Layer>\<Module>\<Rest>` resolves to
- * `api-platform/tests/SprykerApiPlatformTest/<Layer>/<Module>/_support/<Rest>.php`, the layout Spryker modules
+ * `api/tests/SprykerApiPlatformTest/<Layer>/<Module>/_support/<Rest>.php`, the layout Spryker modules
  * use for their test support classes, and falls back to the plain PSR-4 path.
  */
 
