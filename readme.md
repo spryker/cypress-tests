@@ -49,6 +49,12 @@ To use a different branch, modify the project `composer.json`
 
 and run `composer update spryker/cypress-tests`, then commit `composer.json` and `composer.lock` files.
 
+## API Platform tests
+
+`api-platform/` holds the API Platform Storefront API Codeception tests that suite and the demoshops share. They are
+PHP tests, not Cypress: the consumer runs them with its own Codeception from `tests/cypress-tests/api-platform/`. See
+[api-platform/README.md](api-platform/README.md).
+
 ## Troubleshooting
 
 ### URI malformed

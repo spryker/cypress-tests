@@ -1,0 +1,19 @@
+namespace: SprykerApiPlatformTest\Glue\ApiPlatform
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiPlatformTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Tests of this repository's own support code. They boot no application.
+    Unit:
+        path: Unit
+        actor: ApiPlatformUnitTester
+        modules:
+            enabled:
+                - Asserts

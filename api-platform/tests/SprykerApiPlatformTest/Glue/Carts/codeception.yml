@@ -1,0 +1,76 @@
+namespace: SprykerApiPlatformTest\Glue\Carts
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiPlatformTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Same suite name as the Wishlists reference so the
+    # shared Glue lane's --skip covers it; own actor because this suite enables DB fixture +
+    # Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: CartsApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiPlatformTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                # `carts` is the only Storefront resource with ETag/If-Match operations, and the
+                # EntityTag client writes straight to Redis — there is no `spy_entity_tag_storage`
+                # table the host lane's StorageDatabase mode could read instead. The in-memory
+                # storage plugin stands in for Redis so the real ETag round-trip still runs.
+                - \SprykerTest\Client\Testify\Helper\ClientHelper
+                - \SprykerTest\Client\Testify\Helper\DependencyProviderHelper
+                - \SprykerTest\Client\Storage\Helper\StorageHelper
+                - \SprykerApiPlatformTest\Glue\ApiPlatform\Helper\InMemoryStoreStorageHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerApiPlatformTest\Glue\Carts\Helper\CartsDataHelper
+                - \SprykerTest\Glue\CartCodesRestApi\Helper\CartCodeRequestHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Shared\Stock\Helper\StockDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerTest\Shared\ProductConfiguration\Helper\ProductConfigurationHelper
+                - \SprykerTest\Shared\Discount\Helper\DiscountDataHelper
+                - \SprykerTest\Shared\DiscountPromotion\Helper\DiscountPromotionDataHelper
+                # Gift cards ship with the B2C shops only: this helper skips a gift card test where
+                # spryker/gift-card is missing, and the core GiftCardHelper would stop the suite there.
+                - \SprykerApiPlatformTest\Glue\ApiPlatform\Helper\GiftCardDataHelper
+                - \SprykerTest\Shared\ConfigurableBundle\Helper\ConfigurableBundleDataHelper
+                - \SprykerTest\Shared\ProductBundle\Helper\ProductBundleHelper
+                - \SprykerTest\Zed\Oms\Helper\OmsHelper
+                - \SprykerTest\Zed\Oms\Helper\OmsTriggerLockHelper
+                - \SprykerTest\Shared\Sales\Helper\SalesDataHelper
+                - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
+                - \SprykerTest\Zed\SalesOrderThreshold\Helper\SalesOrderThresholdHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\Glue\ProductConfigurationsRestApi\Helper\ProductConfigurationDataHelper:
+                      configuratorKey: 'DATE_TIME_CONFIGURATOR'
+                - \SprykerApiPlatformTest\Glue\Carts\Helper\ConfiguredBundleRequestHelper
+                - \SprykerTest\Zed\Merchant\Helper\MerchantHelper
+                - \SprykerTest\Shared\MerchantProduct\Helper\MerchantProductHelper
+                - \SprykerTest\Zed\ProductOffer\Helper\ProductOfferHelper
+                - \SprykerTest\Shared\ProductOfferStock\Helper\ProductOfferStockDataHelper
+                - \SprykerTest\Shared\ProductMeasurementUnit\Helper\ProductMeasurementUnitDataHelper
+                - \SprykerTest\Shared\ProductOption\Helper\ProductOptionGroupDataHelper
+                - \SprykerTest\Zed\ProductPackagingUnit\Helper\ProductPackagingUnitHelper
+                - \SprykerTest\Zed\ProductPackagingUnit\Helper\ProductPackagingUnitTypeHelper
+                - \SprykerTest\Shared\Tax\Helper\TaxSetDataHelper
+                - \SprykerApiPlatformTest\Glue\Carts\Helper\CartItemShapeDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiPlatformTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper
