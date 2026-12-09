@@ -32,14 +32,17 @@ export class B2cMpCartRepository implements CartRepository {
   getQuickAddToCartSubmitButton = (): Cypress.Chainable<JQuery<HTMLElement>> =>
     cy.get('[data-qa="product-quick-add-form-submit-button"]');
   findCartItemRemovalForm = (sku: string): Cypress.Chainable => {
-    return cy.get('[action]').filter((index, element) => {
-      if (Cypress.env('isDynamicStoreEnabled')) {
-        const regex = new RegExp(`^/\\w+/\\w+/cart/async/remove/${sku}/\\w+`);
+    return cy
+      .get('[action]')
+      .not('[data-qa="component cart-block"] [action]')
+      .filter((index, element) => {
+        if (Cypress.env('isDynamicStoreEnabled')) {
+          const regex = new RegExp(`^/\\w+/\\w+/cart/async/remove/${sku}/\\w+`);
+          return regex.test(element.getAttribute('action') ?? '');
+        }
+        const regex = new RegExp(`^/\\w+/cart/async/remove/${sku}/\\w+`);
         return regex.test(element.getAttribute('action') ?? '');
-      }
-      const regex = new RegExp(`^/\\w+/cart/async/remove/${sku}/\\w+`);
-      return regex.test(element.getAttribute('action') ?? '');
-    });
+      });
   };
   findCartItemRemovalSubmit = (sku: string): Cypress.Chainable => this.findCartItemRemovalForm(sku).find('button');
   findCartItemChangeQuantityForm = (sku: string): Cypress.Chainable => {
