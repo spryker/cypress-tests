@@ -36,4 +36,5 @@ export * from './product-configurator-setup';
 export * from './dynamic-store-creation';
 export * from './merchant-management';
 export * from './customer-group-company-membership';
+export * from './customer-item-number-management';
 export * from './login-brute-force-protection';
