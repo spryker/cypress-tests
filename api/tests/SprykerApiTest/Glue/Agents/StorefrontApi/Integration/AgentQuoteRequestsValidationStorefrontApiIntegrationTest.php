@@ -180,12 +180,19 @@ class AgentQuoteRequestsValidationStorefrontApiIntegrationTest extends Storefron
 
     /**
      * A map entry is reported under its key in brackets, not in the dotted form of a nested object.
+     * Since symfony/validator 7.4.26 a non-numeric price also fails PositiveOrZero, and the violations of one path share a detail, one per line.
      */
     protected function assertUnitPriceViolation(Response $response, string $message): void
     {
+        $violations = [];
+        foreach ($this->violationDetails($response) as $detail) {
+            $violations = array_merge($violations, explode("\n", $detail));
+        }
+
         $this->assertContains(
             sprintf('%s[%s]: %s', static::ATTRIBUTE_UNIT_PRICE_MAP, static::UNIT_PRICE_MAP_GROUP_KEY, $message),
-            $this->violationDetails($response),
+            $violations,
+            (string)$response->getContent(),
         );
     }
 
