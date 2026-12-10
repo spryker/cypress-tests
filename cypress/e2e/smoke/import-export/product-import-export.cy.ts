@@ -51,7 +51,7 @@ describe(
       createRunPage.downloadCsvTemplate();
 
       const downloadedPath = `${Cypress.config('downloadsFolder')}/${templateFile}`;
-      cy.task<boolean>('isFileExists', downloadedPath).should('eq', true);
+      cy.readFile(downloadedPath).should('not.be.empty');
 
       createRunPage.uploadAndQueueImport(productFile);
       jobRunsListPage
