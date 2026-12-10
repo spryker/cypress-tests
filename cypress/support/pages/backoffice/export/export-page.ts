@@ -8,7 +8,7 @@ import { ExportRepository } from './export-repository';
 export class ExportPage extends BackofficePage {
   @inject(ExportRepository) private repository: ExportRepository;
 
-  protected PAGE_URL = '/product-experience-management/export';
+  protected PAGE_URL = '/data-exchange/export';
 
   exportProducts(): void {
     this.repository.getExportButton().click();

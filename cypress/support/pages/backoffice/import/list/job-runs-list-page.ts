@@ -8,7 +8,7 @@ import { JobRunsListRepository } from './job-runs-list-repository';
 export class JobRunsListPage extends BackofficePage {
   @inject(JobRunsListRepository) private repository: JobRunsListRepository;
 
-  protected PAGE_URL = 'product-experience-management/run/index';
+  protected PAGE_URL = 'data-exchange/run/index';
 
   private buildUrl = (importJobId: string): string => `${this.PAGE_URL}?idImportJob=${encodeURIComponent(importJobId)}`;
 
@@ -30,9 +30,9 @@ export class JobRunsListPage extends BackofficePage {
       .getFirstTableRowStatus()
       .invoke('text')
       .then((statusText) => {
-        const status = statusText.trim();
+        const status = statusText.trim().toLowerCase();
 
-        if (status === 'pending' || status === 'processing') {
+        if (['receiving', 'pending', 'processing'].includes(status)) {
           // waiting for up to 2 minutes (6s * 20 times) because job starting takes up to a minute and processing may take a bit
           // but should usually be done in less than a minute
           // eslint-disable-next-line cypress/no-unnecessary-waiting, spryker-cypress/no-numeric-wait
@@ -40,7 +40,7 @@ export class JobRunsListPage extends BackofficePage {
           cy.reload();
           this.waitForSuccessfulJobProcessing(attempts + 1, maxAttempts);
         } else {
-          this.repository.getFirstTableRowStatus().should('have.text', 'done');
+          expect(status).to.eq('done');
         }
       });
   };

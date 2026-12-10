@@ -4,7 +4,8 @@ import { injectable } from 'inversify';
 @injectable()
 @autoWired
 export class JobRunsListRepository {
-  getFirstTableRow = (): Cypress.Chainable => cy.get('tbody tr', { timeout: 10000 }).first();
+  getFirstTableRow = (): Cypress.Chainable =>
+    cy.get('[data-qa="import-job-run-history"] tbody tr', { timeout: 10000 }).first();
   getSearchSelector = (): string => '[type="search"]';
   getDetailsButtonSelector = (): string => 'a:contains("Details")';
   getSuccessMessageSelector = (): string => '.alert-success, [data-qa="success-message"]';
