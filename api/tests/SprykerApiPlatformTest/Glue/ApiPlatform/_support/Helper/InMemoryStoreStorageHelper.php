@@ -27,7 +27,7 @@ class InMemoryStoreStorageHelper extends Module
 {
     use StorageHelperTrait;
 
-    public function _before(TestInterface $test): void
+    public function _before(TestInterface $test): void // phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter
     {
         foreach (SpyStoreStorageQuery::create()->find() as $storeStorageEntity) {
             $this->getStorageHelper()->mockStorageData(
