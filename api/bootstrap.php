@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Codeception bootstrap of the API Platform tests in spryker/cypress-tests.
+ * Codeception bootstrap of the Glue API tests in spryker/cypress-tests: the API Platform tests and
+ * the legacy RestApi, JsonApi and BackendApi tests.
  *
  * Every suite configuration under api/ names this file as its `bootstrap`, so the
  * consuming application never has to map the test namespace in its own composer.json. The

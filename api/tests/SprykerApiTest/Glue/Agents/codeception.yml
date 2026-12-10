@@ -54,7 +54,7 @@ suites:
                 - \SprykerTest\Shared\Product\Helper\ProductDataHelper
                 - \SprykerTest\Shared\Stock\Helper\StockDataHelper
                 - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
-                - \SprykerApiTest\Glue\Agents\Helper\AgentsProductDataHelper
+                - \SprykerApiTest\Glue\Carts\Helper\CartsDataHelper
                 # ApiLoginHelper is deliberately NOT enabled: it replaces the OAuth client, which
                 # `agent-access-tokens` is the system under test of, and the agent identity the
                 # other six resources need is a real minted token rather than a stubbed customer.

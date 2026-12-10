@@ -14,6 +14,7 @@ use Codeception\Test\TestCaseWrapper;
 use Codeception\Test\Unit;
 use Codeception\TestInterface;
 use SprykerApiTest\Glue\ApiPlatform\ApiOperationAvailability;
+use SprykerApiTest\Glue\ApiPlatform\FailInTestSetUpMetadata;
 use SprykerTest\ApiPlatform\Test\AbstractApiTestCase;
 use SprykerTest\Shared\Propel\Helper\TransactionHelper;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -26,8 +27,9 @@ use WeakMap;
  * does not ship a resource has no route for it. A test without the attribute always runs.
  *
  * The application that serves every operation (suite) sets `API_PLATFORM_TESTS_REQUIRE_SERVED_OPERATIONS=1`.
- * There a missing operation is a defect, so the test is not skipped: it runs and fails on its own
- * request, as it did before this helper existed.
+ * There a missing operation is a defect, so the test fails in its `setUp()` instead of being skipped.
+ * It does not run its own request: a test that expects 404 from an unknown resource would pass
+ * against a removed route.
  *
  * Enable it after `ApiPlatformHelper`, so with `bootOnce` the kernel is already booted.
  */
@@ -37,7 +39,7 @@ class ApiOperationAvailabilityHelper extends Module
 
     protected const string SKIP_MESSAGE_PATTERN = 'The application does not serve %s, so this test does not apply to it.';
 
-    protected const string REQUIRED_MESSAGE_PATTERN = '%s=1: the application must serve %s, so %s runs and is expected to fail.';
+    protected const string REQUIRED_MESSAGE_PATTERN = '%s=1: the application must serve %s.';
 
     protected const string SERVICE_ROUTER = 'router';
 
@@ -70,13 +72,26 @@ class ApiOperationAvailabilityHelper extends Module
             return;
         }
 
+        $this->rejectUnservedOperations($testCase, $unservedOperations);
+    }
+
+    /**
+     * @param array<string> $unservedOperations
+     */
+    protected function rejectUnservedOperations(Unit $testCase, array $unservedOperations): void
+    {
+        $operations = implode(', ', $unservedOperations);
+
         if (getenv(static::ENV_REQUIRE_SERVED_OPERATIONS) === '1') {
-            fwrite(STDERR, sprintf(static::REQUIRED_MESSAGE_PATTERN, static::ENV_REQUIRE_SERVED_OPERATIONS, implode(', ', $unservedOperations), $testCase->name()) . PHP_EOL);
+            $testCase->setMetadata(FailInTestSetUpMetadata::fromMetadata(
+                $testCase->getMetadata(),
+                sprintf(static::REQUIRED_MESSAGE_PATTERN, static::ENV_REQUIRE_SERVED_OPERATIONS, $operations),
+            ));
 
             return;
         }
 
-        $this->skipInTestSetUp($testCase, sprintf(static::SKIP_MESSAGE_PATTERN, implode(', ', $unservedOperations)));
+        $this->skipInTestSetUp($testCase, sprintf(static::SKIP_MESSAGE_PATTERN, $operations));
     }
 
     /**

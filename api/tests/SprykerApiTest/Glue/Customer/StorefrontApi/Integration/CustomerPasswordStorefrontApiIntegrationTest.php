@@ -11,12 +11,13 @@ namespace SprykerApiTest\Glue\Customer\StorefrontApi\Integration;
 
 use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\RestCustomerPasswordAttributesTransfer;
-use Pyz\Zed\Customer\CustomerConfig; // phpcs:ignore Spryker.Namespaces.SprykerNoPyz -- the limit is project config; every consumer has a Pyz CustomerConfig
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiOperation;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiRequestAttributes;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiValidation;
 use Spryker\ApiPlatform\Contract\Attribute\Rule;
 use Spryker\Glue\CustomersRestApi\CustomersRestApiConfig;
+use Spryker\Zed\Customer\CustomerConfig;
+use Spryker\Zed\Kernel\ClassResolver\Config\BundleConfigResolver;
 use SprykerApiTest\Glue\Customer\CustomerApiIntegrationTester;
 use SprykerTest\ApiPlatform\Test\JsonApiResponseAssertionsTrait;
 use SprykerTest\ApiPlatform\Test\StorefrontApiTestCase;
@@ -318,7 +319,7 @@ class CustomerPasswordStorefrontApiIntegrationTest extends StorefrontApiTestCase
 
     protected function reachPasswordChangeAttemptLimit(CustomerTransfer $customerTransfer): void
     {
-        $passwordChangeAttemptLimit = (new CustomerConfig())->getPasswordChangeAttemptLimit();
+        $passwordChangeAttemptLimit = $this->getCustomerConfig()->getPasswordChangeAttemptLimit();
 
         for ($attempt = 0; $attempt < $passwordChangeAttemptLimit; $attempt++) {
             $this->tester->handleApiRequest(
@@ -327,6 +328,15 @@ class CustomerPasswordStorefrontApiIntegrationTest extends StorefrontApiTestCase
                 $this->encodePasswordBody(static::WRONG_CURRENT_PASSWORD, static::NEW_PASSWORD, static::NEW_PASSWORD),
             );
         }
+    }
+
+    protected function getCustomerConfig(): CustomerConfig
+    {
+        // The limit is project configuration, so the project's config class answers it when there is one.
+        /** @var \Spryker\Zed\Customer\CustomerConfig $customerConfig */
+        $customerConfig = (new BundleConfigResolver())->resolve(CustomerConfig::class);
+
+        return $customerConfig;
     }
 
     protected function passwordUri(CustomerTransfer $customerTransfer): string

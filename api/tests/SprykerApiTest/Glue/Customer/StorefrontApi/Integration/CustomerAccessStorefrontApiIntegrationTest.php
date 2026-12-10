@@ -11,9 +11,10 @@ namespace SprykerApiTest\Glue\Customer\StorefrontApi\Integration;
 
 use Generated\Shared\Transfer\ContentTypeAccessTransfer;
 use Generated\Shared\Transfer\CustomerAccessTransfer;
-use Pyz\Glue\CustomerAccessRestApi\CustomerAccessRestApiConfig; // phpcs:ignore Spryker.Namespaces.SprykerNoPyz -- the mapping is project config; every consumer overrides it
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiOperation;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiRequiredResponseAttributes;
+use Spryker\Glue\CustomerAccessRestApi\CustomerAccessRestApiConfig;
+use Spryker\Glue\Kernel\ClassResolver\Config\BundleConfigResolver;
 use Spryker\Shared\CustomerAccess\CustomerAccessConfig;
 use Spryker\Zed\CustomerAccessStorage\Business\CustomerAccessStorageFacadeInterface;
 use Spryker\Zed\Kernel\Locator;
@@ -133,7 +134,11 @@ class CustomerAccessStorefrontApiIntegrationTest extends StorefrontApiTestCase
      */
     protected function contentTypeToResourceTypeMapping(): array
     {
-        return (new CustomerAccessRestApiConfig())->getCustomerAccessContentTypeToResourceTypeMapping();
+        // The mapping is project configuration, so the project's config class answers it when there is one.
+        /** @var \Spryker\Glue\CustomerAccessRestApi\CustomerAccessRestApiConfig $customerAccessRestApiConfig */
+        $customerAccessRestApiConfig = (new BundleConfigResolver())->resolve(CustomerAccessRestApiConfig::class);
+
+        return $customerAccessRestApiConfig->getCustomerAccessContentTypeToResourceTypeMapping();
     }
 
     protected function getCustomerAccessStorageFacade(): CustomerAccessStorageFacadeInterface

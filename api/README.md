@@ -92,8 +92,10 @@ message naming it. A test without the attribute always runs, so a new test must 
 operations to be skipped where they are missing.
 
 The application that serves every operation, suite, sets `API_PLATFORM_TESTS_REQUIRE_SERVED_OPERATIONS=1`
-in its CI. There the helper skips nothing: a test whose operation is missing runs and fails, so a
-removed or renamed route is not hidden behind a skip. A demoshop leaves it unset.
+in its CI. There the helper skips nothing: a test whose operation is missing fails before it sends a
+request, so a removed or renamed route is not hidden behind a skip, nor behind a test that expects
+`404`. Only the exact value `1` turns this on; any other value, `true` included, keeps the skip.
+A demoshop leaves it unset.
 
 The `BackendApiIntegration` suites and the legacy `RestApi`, `JsonApi` and `BackendApi` suites have
 no such skip. A consumer that lacks a module leaves that module's directory out of its run, for
