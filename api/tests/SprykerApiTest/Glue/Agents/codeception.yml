@@ -1,0 +1,70 @@
+namespace: SprykerApiTest\Glue\Agents
+
+# Read by the test class resolver, which otherwise only ever reaches core classes: without it a
+# module the project overrides — Queue, say — resolves to the Spryker base and loses every plugin
+# the project registers, and the publish queue ends up with no message processor.
+projectNamespaces: ['Pyz']
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Same suite name as the Wishlists reference so the
+    # shared Glue lane's --skip covers it; own actor because this suite enables DB fixture +
+    # Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: AgentsApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                      publish: true
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                - \SprykerTest\Client\SecurityBlocker\Helper\SecurityBlockerRedisHelper
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                # isMailFacadeMockEnabled off: the helper's mock is registered under the bare
+                # `FACADE_MAIL` key for every module, so CompanyMailConnector — which uses the same
+                # key — would resolve Customer's bridge and fatal on the return type. The real mail
+                # path runs instead and MailCaptureHelper catches what it sends.
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper:
+                      isMailFacadeMockEnabled: false
+                - \SprykerTest\Zed\Mail\Helper\MailCaptureHelper
+                - \SprykerTest\Zed\Company\Helper\CompanyHelper
+                - \SprykerTest\Zed\CompanyBusinessUnit\Helper\CompanyBusinessUnitHelper
+                - \SprykerTest\Shared\CompanyUser\Helper\CompanyUserHelper
+                - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
+                - \SprykerTest\Shared\QuoteRequest\Helper\QuoteRequestHelper
+                - \SprykerTest\Shared\User\Helper\UserDataHelper
+                - \SprykerTest\Glue\AgentAuthRestApi\Helper\AgentDataHelper
+                - \SprykerApiTest\Glue\QuoteRequests\Helper\QuoteRequestDataHelper
+                - \SprykerTest\Glue\QuoteRequestAgentsRestApi\Helper\AgentQuoteRequestHelper
+                # A sellable product for a quote request item: an agent update reloads the items
+                # through the cart, which drops one whose product does not exist.
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Shared\Stock\Helper\StockDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerApiTest\Glue\Agents\Helper\AgentsProductDataHelper
+                # ApiLoginHelper is deliberately NOT enabled: it replaces the OAuth client, which
+                # `agent-access-tokens` is the system under test of, and the agent identity the
+                # other six resources need is a real minted token rather than a stubbed customer.
+                - \SprykerTest\Glue\CompanyUsersRestApi\Helper\CompanyUserDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

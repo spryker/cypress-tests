@@ -1,0 +1,57 @@
+namespace: SprykerApiTest\Glue\Content
+
+# Read by the test class resolver, which otherwise only ever reaches core classes: without it a
+# module the project overrides — Queue, say — resolves to the Spryker base and loses every plugin
+# the project registers, and the publish queue ends up with no message processor.
+projectNamespaces: ['Pyz']
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Every resource in this domain reads storage, so the
+    # publish leg runs in-process and the reads go to the `spy_*_storage` tables over SQLite.
+    # Globally-unique suite name so the shared Glue lane can --skip it; own actor because this
+    # suite enables DB fixture + Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: ContentApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                      publish: true
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                - \SprykerTest\Zed\Locale\Helper\LocaleDataHelper
+                # The cms-pages collection is assembled from a search result, which the host lane
+                # has no equivalent for; the adapter answers with a canned formatted result while
+                # the query plugin, the expanders and the CmsPageSearch client above it run for real.
+                - \SprykerTest\Client\Search\Helper\SearchResponseStubHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Zed\Category\Helper\CategoryDataHelper
+                - \SprykerTest\Zed\Navigation\Helper\NavigationDataHelper
+                - \SprykerTest\Zed\Content\Helper\ContentHelper
+                - \SprykerTest\Shared\Url\Helper\UrlDataHelper
+                - \SprykerTest\Zed\Cms\Helper\CmsPageDataHelper
+                - \SprykerTest\Shared\CmsPagesRestApi\Helper\CmsPagesRestApiDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerApiTest\Glue\Content\Helper\ContentDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

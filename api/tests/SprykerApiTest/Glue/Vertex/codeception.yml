@@ -1,0 +1,64 @@
+namespace: SprykerApiTest\Glue\Vertex
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    RestApi:
+        actor: VertexApiTester
+        modules:
+            enabled:
+                - Asserts
+                - \PyzTest\Shared\Testify\Helper\Environment
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper:
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Shared\Propel\Helper\ConnectionHelper
+                - \SprykerTest\Shared\Testify\Helper\DataCleanupHelper
+                - \SprykerTest\Glue\Testify\Helper\GlueRest
+                - \SprykerTest\Glue\Testify\Helper\JsonPath
+                - \SprykerTest\Shared\Testify\Helper\ConfigHelper
+                - \SprykerTest\Shared\Testify\Helper\DependencyHelper
+                - \SprykerTest\Service\Container\Helper\ContainerHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\Glue\AuthRestApi\Helper\AuthRestApiHelper
+            config:
+                \SprykerTest\Glue\Testify\Helper\GlueRest:
+                    depends: PhpBrowser
+                    part: Json
+                \SprykerTest\Shared\Testify\Helper\DataCleanupHelper:
+                    cleanup: false
+
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). The external tax service is reached through
+    # VertexTransportStubHelper, which swaps the Guzzle client and nothing above it.
+    # Globally-unique suite name so the shared Glue lane can --skip it; own actor because this
+    # suite enables DB fixture + Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: VertexApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerApiTest\Glue\Vertex\Helper\VertexConfigurationHelper
+                - \SprykerApiTest\Glue\Vertex\Helper\VertexTransportStubHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

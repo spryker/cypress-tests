@@ -1,0 +1,37 @@
+namespace: SprykerApiTest\Glue\OrderPayments
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Same suite name as the Wishlists reference so the
+    # shared Glue lane's --skip covers it; own actor because this suite enables DB fixture +
+    # Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: OrderPaymentsApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                - \SprykerTest\Glue\OrderPaymentsRestApi\Helper\OrderPaymentDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

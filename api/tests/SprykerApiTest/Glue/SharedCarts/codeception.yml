@@ -1,0 +1,60 @@
+namespace: SprykerApiTest\Glue\SharedCarts
+
+# Read by the test class resolver (SprykerTest\Shared\Testify\Helper\ClassResolverTrait), which
+# otherwise only ever reaches core classes: the company-user provider plugin the shared-carts
+# processor injects is registered in the project dependency provider, not the core one.
+projectNamespaces: ['Pyz']
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Deliberately a suite of its own rather than part of
+    # Carts: shared-carts resolves both company-user identities through `spy_company_user_storage`
+    # and so needs SqliteStorageHelper, while the Carts suite needs the in-memory StorageHelper for
+    # its ETag round-trip. Both bind StorageDependencyProvider::PLUGIN_STORAGE and the dependency
+    # provider helper resets the container globals outright, so the two cannot share a suite.
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: SharedCartsApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                      publish: true
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                # `isMailFacadeMockEnabled: false` because the helper's mock is registered under the
+                # bare `FACADE_MAIL` key for every module, so CompanyMailConnector resolves the
+                # Customer bridge and dies on a return-type mismatch. MailCaptureHelper below stands
+                # in for the transport instead, for every module at once.
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper:
+                      isMailFacadeMockEnabled: false
+                - \SprykerTest\Zed\Mail\Helper\MailCaptureHelper
+                - \SprykerTest\Zed\Customer\Helper\CustomerInvalidationStorageStubHelper
+                - \SprykerTest\Zed\Company\Helper\CompanyHelper
+                - \SprykerTest\Glue\SharedCartsRestApi\Helper\SharedCartDataHelper
+                - \SprykerTest\Zed\CompanyBusinessUnit\Helper\CompanyBusinessUnitHelper
+                - \SprykerTest\Shared\CompanyUser\Helper\CompanyUserHelper
+                - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\Glue\CompanyUsersRestApi\Helper\CompanyUserDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

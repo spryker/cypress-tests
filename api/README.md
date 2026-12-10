@@ -1,6 +1,7 @@
 # API tests
 
-The Storefront API Codeception tests that suite and the demoshops share. They live in
+The Glue API Codeception tests that suite and the demoshops share: the Storefront and Backend API
+Platform suites and the legacy Glue REST suites. They live in
 spryker/cypress-tests next to the Cypress tests, so a consumer gets them from the
 `spryker/cypress-tests` dev dependency it already has, at the commit `composer.lock` pins, and the
 consumer's CI runs these suites against its own application.
@@ -16,37 +17,53 @@ runs with `--no-scripts` leaves `tests/cypress-tests/` missing, and the suites w
 Paths below are relative to `api/`.
 
 ```
-bootstrap.php                                   Autoloads the SprykerApiPlatformTest namespace
-tests/SprykerApiPlatformTest/Glue/<Module>/
+bootstrap.php                                   Autoloads the SprykerApiTest namespace
+tests/SprykerApiTest/Glue/<Module>/
     codeception.yml                             Suites of the module, `bootstrap: ../../../../bootstrap.php`
     StorefrontApi/Integration/*Test.php         Full-layer Storefront API tests
     StorefrontApi/Logic/*Test.php               Provider/processor-level Storefront API tests
+    BackendApi/Integration/*Test.php            Full-layer Backend API tests
+    RestApi/*Cest.php, JsonApi/*Cest.php,       Legacy Glue REST tests over HTTP
+    BackendApi/*Cest.php
     _support/                                   Actor and helpers of the module
 ```
 
-- Namespace: `SprykerApiPlatformTest\Glue\<Module>`. It differs from the consumer's own
+- Namespace: `SprykerApiTest\Glue\<Module>`. It differs from the consumer's own
   `PyzTest` namespace, so a test here never collides with a test of the consumer.
 - Every module `codeception.yml` sets `bootstrap: ../../../../bootstrap.php`. The bootstrap maps
   the namespace, including classes in another module's `_support` directory, so the consumer's
   `composer.json` needs no entry for these tests.
-- Only `StorefrontApiLogic` and `StorefrontApiIntegration` suites run: those are the suites a
-  consumer's API Platform job looks for. A Backend API suite here would run nowhere until the
-  consumers' CI runs it too.
+- Suites by lane:
+
+  | Suite | Runs |
+  |---|---|
+  | `StorefrontApiLogic`, `StorefrontApiIntegration` | host lane over SQLite, one configuration at a time |
+  | `BackendApiIntegration` | docker lane, booted Glue Backend application |
+  | `RestApi`, `JsonApi`, `BackendApi` (Cests) | docker lane, HTTP against the running application, data from `codecept fixtures` |
+  | `Unit` | anywhere, no application |
+
+  The docker-lane suites run from the consumer's root `codeception.yml`, which lists
+  `tests/cypress-tests/api/tests/SprykerApiTest/*/*` under `include`.
 - The suites use the consumer's own environment helper
   (`environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'`), which resolves the
   application root from its own location. The package may therefore sit at any depth.
 
 ## Running the tests in a consumer
 
-The consumer runs each module configuration on its own:
+The consumer runs each Storefront module configuration on its own:
 
 ```bash
-vendor/bin/codecept build -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml
-vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/<Module>/codeception.yml StorefrontApiIntegration
+vendor/bin/codecept build -c tests/cypress-tests/api/tests/SprykerApiTest/Glue/<Module>/codeception.yml
+vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiTest/Glue/<Module>/codeception.yml StorefrontApiIntegration
 ```
 
 The Storefront suites run on the host lane over SQLite with `APPLICATION_ENV=devtest`, the same way
-suite runs its own API Platform suites.
+suite runs its own API Platform suites. The docker-lane suites run from the root configuration,
+or one module at a time:
+
+```bash
+docker/sdk testing codecept run -c tests/cypress-tests/api/tests/SprykerApiTest/Glue/<Module> RestApi
+```
 
 `api:contract:coverage` scans the consumer's `tests/` directory recursively, following the link, so
 it counts the annotations of these tests only when the dev dependencies are installed. The gate
@@ -66,8 +83,8 @@ Without it the gate stops with "Trait ... not found" as soon as the package is i
 
 ## Resources a consumer does not ship
 
-Not every demoshop serves every resource. Each Storefront suite enables
-`\SprykerApiPlatformTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper` after
+Not every demoshop serves every resource. Each `StorefrontApiIntegration` suite enables
+`\SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper` after
 `ApiPlatformHelper`. Before each test it reads the test's `#[CoversApiOperation]` attributes and
 compares them with the routes of the booted application, normalised the way the coverage gate
 does. If one declared operation (verb and uriTemplate) is not served, the test is skipped with a
@@ -78,10 +95,14 @@ The application that serves every operation, suite, sets `API_PLATFORM_TESTS_REQ
 in its CI. There the helper skips nothing: a test whose operation is missing runs and fails, so a
 removed or renamed route is not hidden behind a skip. A demoshop leaves it unset.
 
+The `BackendApiIntegration` suites and the legacy `RestApi`, `JsonApi` and `BackendApi` suites have
+no such skip. A consumer that lacks a module leaves that module's directory out of its run, for
+example with `codecept run:filtered --exclude 'tests/cypress-tests/api/tests/SprykerApiTest/Glue/<Module>'`.
+
 The helper's own tests run without an application:
 
 ```bash
-vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiPlatformTest/Glue/ApiPlatform/codeception.yml Unit
+vendor/bin/codecept run -c tests/cypress-tests/api/tests/SprykerApiTest/Glue/ApiPlatform/codeception.yml Unit
 ```
 
 ## Changing a test together with the API

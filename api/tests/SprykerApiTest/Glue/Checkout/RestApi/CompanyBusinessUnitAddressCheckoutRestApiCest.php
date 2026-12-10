@@ -1,0 +1,113 @@
+<?php
+
+/**
+ * This file is part of the Spryker Suite.
+ * For full license information, please view the LICENSE file that was distributed with this source code.
+ */
+
+declare(strict_types = 1);
+
+namespace SprykerApiTest\Glue\Checkout\RestApi;
+
+use Codeception\Util\HttpCode;
+use Spryker\Glue\CheckoutRestApi\CheckoutRestApiConfig;
+use SprykerApiTest\Glue\Checkout\CheckoutApiTester;
+use SprykerApiTest\Glue\Checkout\RestApi\Fixtures\CompanyBusinessUnitAddressCheckoutRestApiFixtures;
+
+/**
+ * Auto-generated group annotations
+ *
+ * @group SprykerApiTest
+ * @group Glue
+ * @group Checkout
+ * @group RestApi
+ * @group CompanyBusinessUnitAddressCheckoutRestApiCest
+ * Add your own group annotations below this line
+ */
+class CompanyBusinessUnitAddressCheckoutRestApiCest
+{
+    protected CompanyBusinessUnitAddressCheckoutRestApiFixtures $fixtures;
+
+    public function loadFixtures(CheckoutApiTester $I): void
+    {
+        $fixtures = $I->loadFixtures(CompanyBusinessUnitAddressCheckoutRestApiFixtures::class);
+        $this->fixtures = $fixtures;
+    }
+
+    /**
+     * @depends loadFixtures
+     */
+    public function requestCheckoutShouldAcceptCompanyBusinessUnitAddressForBillingAddress(CheckoutApiTester $I): void
+    {
+        // Arrange
+        $I->authorizeCustomerToGlue($this->fixtures->getCustomerTransfer());
+
+        $quoteTransfer = $I->havePersistentQuoteWithItemsAndItemLevelShipment(
+            $this->fixtures->getCustomerTransfer(),
+            [$I->getQuoteItemOverrideData($I->haveProductWithStock(), $this->fixtures->getShipmentMethodTransfer(), 5)],
+        );
+        $quoteTransfer = $I->getCartFacade()->validateQuote($quoteTransfer)->getQuoteTransfer();
+
+        $requestPayload = [
+            'data' => [
+                'type' => CheckoutRestApiConfig::RESOURCE_CHECKOUT,
+                'attributes' => [
+                    'idCart' => $quoteTransfer->getUuid(),
+                    'billingAddress' => [
+                        'idCompanyBusinessUnitAddress' => $this->fixtures->getCompanyUnitAddressTransfer()->getUuid(),
+                    ],
+                    'payments' => $I->getPaymentRequestPayload(),
+                    'shipments' => [
+                        $I->getSplitShipmentRequestPayload($quoteTransfer->getItems()->offsetGet(0)),
+                    ],
+                ],
+            ],
+        ];
+
+        // Act
+        $I->sendPOST($I->buildCheckoutUrl(['orders']), $requestPayload);
+
+        // Assert
+        $I->seeResponseCodeIs(HttpCode::CREATED);
+        $I->assertCompanyBusinessUnitBillingAddressInOrders($this->fixtures->getCompanyUnitAddressTransfer());
+    }
+
+    /**
+     * @depends loadFixtures
+     */
+    public function requestCheckoutShouldAcceptCompanyBusinessUnitAddressForShippingAddress(CheckoutApiTester $I): void
+    {
+        // Arrange
+        $I->authorizeCustomerToGlue($this->fixtures->getCustomerTransfer());
+
+        $quoteTransfer = $I->havePersistentQuoteWithItemsAndItemLevelShipment(
+            $this->fixtures->getCustomerTransfer(),
+            [$I->getQuoteItemOverrideData($I->haveProductWithStock(), $this->fixtures->getShipmentMethodTransfer(), 5)],
+        );
+        $quoteTransfer = $I->getCartFacade()->validateQuote($quoteTransfer)->getQuoteTransfer();
+
+        $requestPayload = [
+            'data' => [
+                'type' => CheckoutRestApiConfig::RESOURCE_CHECKOUT,
+                'attributes' => [
+                    'idCart' => $quoteTransfer->getUuid(),
+                    'billingAddress' => $I->getAddressRequestPayload($quoteTransfer->getBillingAddress()),
+                    'payments' => $I->getPaymentRequestPayload(),
+                    'shipments' => [
+                        $I->getSplitShipmentRequestPayloadWithCompanyBusinessUnitAddress(
+                            $quoteTransfer->getItems()->offsetGet(0),
+                            $this->fixtures->getCompanyUnitAddressTransfer(),
+                        ),
+                    ],
+                ],
+            ],
+        ];
+
+        // Act
+        $I->sendPOST($I->buildCheckoutUrl(['orders', 'order-shipments']), $requestPayload);
+
+        // Assert
+        $I->seeResponseCodeIs(HttpCode::CREATED);
+        $I->assertCompanyBusinessUnitShippingAddressInOrderShipments($this->fixtures->getCompanyUnitAddressTransfer());
+    }
+}
