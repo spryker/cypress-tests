@@ -11,6 +11,8 @@ namespace SprykerApiTest\Glue\Stores\StorefrontApi\Integration;
 
 use Orm\Zed\Store\Persistence\SpyStore;
 use Orm\Zed\Store\Persistence\SpyStoreQuery;
+use Orm\Zed\StoreStorage\Persistence\SpyStoreListStorageQuery;
+use Orm\Zed\StoreStorage\Persistence\SpyStoreStorageQuery;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiOperation;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiRequiredResponseAttributes;
 use Spryker\Glue\StoresApi\StoresApiConfig;
@@ -25,9 +27,8 @@ use Symfony\Component\HttpFoundation\Response;
  * whole Publish & Sync publish leg: an entity event reaches a publisher, the publisher fills
  * `spy_store_storage`, and the API reads it back out of that table instead of Redis.
  *
- * The store rows themselves ship with the SQLite template but were never published into storage, so
- * each scenario publishes them first — which is exactly the arrangement any storage-backed resource
- * needs here.
+ * The SQLite template ships the stores already published, so the scenarios that need nothing
+ * published remove those storage rows first, and the others publish the stores again themselves.
  *
  * Auto-generated group annotations
  *
@@ -84,6 +85,9 @@ class StoresStorefrontApiIntegrationTest extends StorefrontApiTestCase
     #[CoversApiOperation('GET', '/stores/{name}', Response::HTTP_NOT_FOUND)]
     public function testGivenNoStoreIsPublishedWhenAStoreIsRequestedByNameThenNotFoundIsReturned(): void
     {
+        // Arrange
+        $this->unpublishStores();
+
         // Act
         $response = $this->tester->handleApiRequest('GET', $this->storeUri(static::STORE_NAME));
 
@@ -133,6 +137,7 @@ class StoresStorefrontApiIntegrationTest extends StorefrontApiTestCase
     public function testGivenTheEmptyCollectionWasAlreadyReadWhenStoresArePublishedThenTheCollectionReflectsThem(): void
     {
         // Arrange
+        $this->unpublishStores();
         $this->assertEmpty(
             $this->decodeJsonApi($this->tester->handleApiRequest('GET', static::URI_STORE_COLLECTION))[static::JSON_API_KEY_DATA],
         );
@@ -168,6 +173,17 @@ class StoresStorefrontApiIntegrationTest extends StorefrontApiTestCase
         );
 
         return array_map(static fn (SpyStore $storeEntity): string => $storeEntity->getName(), iterator_to_array($storeEntities));
+    }
+
+    /**
+     * The template ships the stores already published, so dynamic store mode can resolve a store at
+     * boot. The test transaction rolls the deletion back.
+     */
+    protected function unpublishStores(): void
+    {
+        SpyStoreStorageQuery::create()->deleteAll();
+        SpyStoreListStorageQuery::create()->deleteAll();
+        $this->tester->resetStorageCaches();
     }
 
     protected function storeUri(string $storeName): string
