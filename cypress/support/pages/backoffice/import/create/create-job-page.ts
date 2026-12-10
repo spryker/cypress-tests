@@ -20,5 +20,6 @@ export class CreateJobPage extends BackofficePage {
     }
 
     this.repository.getSaveButton().click();
+    cy.location('pathname').should('not.include', '/job/create');
   };
 }
