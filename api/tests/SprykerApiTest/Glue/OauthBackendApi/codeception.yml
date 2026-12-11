@@ -1,0 +1,34 @@
+namespace: SprykerApiTest\Glue\OauthBackendApi
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    BackendApiIntegration:
+        path: BackendApi/Integration
+        actor: OauthBackendApiBackendApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerTest\ApiPlatform\Helper\BackendApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Shared\User\Helper\UserDataHelper
+                - \SprykerTest\Client\SecurityBlocker\Helper\SecurityBlockerRedisHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Zed\Merchant\Helper\MerchantHelper
+                - \SprykerTest\Zed\MerchantUser\Helper\MerchantUserHelper
+                - \SprykerTest\ApiPlatform\Helper\BackendApiLoginHelper
+                - \SprykerApiTest\Glue\OauthBackendApi\Helper\KnpuClientRegistryHelper
+                - \SprykerApiTest\Glue\OauthBackendApi\Helper\IdentityProviderBackendApiHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Backend'
+                      bootOnce: true
+                      reuseApplicationContainer: true

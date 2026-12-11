@@ -1,0 +1,70 @@
+namespace: SprykerApiTest\Glue\Wishlists
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Provider/processor logic resolved from the container, with only the named collaborators
+    # stubbed — no database, no HTTP. Globally-unique suite name so the shared Glue lane can
+    # --skip it wholesale (it runs only in the isolated ApiPlatform fast-test lane).
+    StorefrontApiLogic:
+        path: StorefrontApi/Logic
+        actor: WishlistsApiPlatformTester
+        modules:
+            enabled:
+                - \SprykerTest\ApiPlatform\Helper\StorefrontApiLogicHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\Shared\Wishlist\Helper\WishlistApiTestHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Needs a reachable Zed DB (SPRYKER_DB_* env).
+    # Globally-unique suite name so the shared Glue lane can --skip it; own actor because this
+    # suite enables DB fixture + Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: WishlistsApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerTest\Zed\Merchant\Helper\MerchantHelper
+                - \SprykerTest\Zed\ProductOffer\Helper\ProductOfferHelper
+                - \SprykerTest\Shared\ProductConfiguration\Helper\ProductConfigurationHelper
+                - \SprykerTest\Shared\Wishlist\Helper\WishlistHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\Shared\Wishlist\Helper\WishlistApiTestHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerTest\Zed\Merchant\Helper\MerchantHelper
+                - \SprykerTest\Zed\ProductOffer\Helper\ProductOfferHelper
+                - \SprykerApiTest\Glue\Wishlists\Helper\WishlistItemDataHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

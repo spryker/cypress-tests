@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<statemachine
+    xmlns="spryker:oms-01"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="spryker:oms-01 http://static.spryker.com/oms-01.xsd"
+>
+
+    <process name="CartReorderAmendmentTest01" main="true">
+
+        <states>
+            <state name="new" reserved="true">
+                <flag>amendable</flag>
+            </state>
+            <state name="order amendment">
+                <flag>amendment in progress</flag>
+            </state>
+            <state name="order amendment draft"/>
+            <state name="cancelled"/>
+        </states>
+
+        <transitions>
+            <transition>
+                <source>new</source>
+                <target>order amendment</target>
+                <event>start-order-amendment</event>
+            </transition>
+
+            <transition>
+                <source>order amendment</source>
+                <target>cancelled</target>
+                <event>finish-order-amendment</event>
+            </transition>
+
+            <transition>
+                <source>order amendment</source>
+                <target>new</target>
+                <event>cancel-order-amendment</event>
+            </transition>
+
+            <transition>
+                <source>order amendment</source>
+                <target>order amendment draft</target>
+                <event>start-order-amendment-draft</event>
+            </transition>
+        </transitions>
+
+        <events>
+            <event name="start-order-amendment"/>
+            <event name="finish-order-amendment"/>
+            <event name="cancel-order-amendment"/>
+            <event name="start-order-amendment-draft"/>
+        </events>
+    </process>
+
+</statemachine>

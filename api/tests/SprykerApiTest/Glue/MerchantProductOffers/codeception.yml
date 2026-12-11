@@ -1,0 +1,74 @@
+namespace: SprykerApiTest\Glue\MerchantProductOffers
+
+# Read by the test class resolver, which otherwise only ever reaches core classes: without it a
+# module the project overrides — Queue, say — resolves to the Spryker base and loses every plugin
+# the project registers, and the publish queue ends up with no message processor.
+projectNamespaces: ['Pyz']
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Every resource in this suite reads out of the
+    # `spy_*_storage` tables, so the arrange writes through the Zed data helpers and then runs the
+    # publish leg in-process; nothing on the data path is stubbed.
+    # Globally-unique suite name so the shared Glue lane can --skip it; own actor because this
+    # suite enables DB fixture + Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: MerchantProductOffersApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                      publish: true
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                # The two product-storage listeners keep a process-wide "already published" id
+                # list, so the second test to publish product id 1 — every test, after the
+                # transaction rollback resets the sequence — is filtered out and writes nothing.
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper:
+                      caches:
+                          \Spryker\Zed\ProductStorage\Communication\Plugin\Event\Listener\AbstractProductStorageListener:
+                              publishedProductAbstractIds: []
+                              unpublishedProductAbstractIds: []
+                          \Spryker\Zed\ProductStorage\Communication\Plugin\Event\Listener\AbstractProductConcreteStorageListener:
+                              publishedProductConcreteIds: []
+                              unpublishedProductConcreteIds: []
+                          \Spryker\Client\ProductStorage\Mapper\ProductStorageDataMapper:
+                              mappingCache: []
+                - \SprykerTest\Client\Search\Helper\SearchResponseStubHelper
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerTest\Shared\Stock\Helper\StockDataHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Zed\Country\Helper\CountryDataHelper
+                - \SprykerTest\Zed\Merchant\Helper\MerchantHelper
+                - \SprykerApiTest\Glue\MerchantProductOffers\Helper\MerchantDataHelper
+                - \SprykerTest\Zed\MerchantProfile\Helper\MerchantProfileHelper
+                - \SprykerTest\Zed\ProductOffer\Helper\ProductOfferHelper
+                - \SprykerTest\Shared\ProductOfferStock\Helper\ProductOfferStockDataHelper
+                - \SprykerTest\Zed\MerchantOpeningHoursStorage\Helper\MerchantOpeningHoursDataHelper
+                - \SprykerTest\Zed\Category\Helper\CategoryDataHelper
+                - \SprykerTest\Shared\MerchantCategory\Helper\MerchantCategoryHelper
+                - \SprykerTest\Shared\ServicePoint\Helper\ServicePointHelper
+                - \SprykerTest\Shared\ProductOfferServicePoint\Helper\ProductOfferServiceHelper
+                - \SprykerTest\Shared\ShipmentType\Helper\ShipmentTypeHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

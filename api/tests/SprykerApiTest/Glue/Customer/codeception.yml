@@ -1,0 +1,104 @@
+namespace: SprykerApiTest\Glue\Customer
+
+# Read by the test class resolver, which otherwise only ever reaches core classes: without it a
+# module the project overrides resolves to the Spryker base and loses every plugin the project
+# registers.
+projectNamespaces: ['Pyz']
+
+paths:
+    tests: .
+    data: _data
+    support: _support
+    output: _output
+
+# Maps the SprykerApiTest namespace, so the consumer needs no composer.json entry.
+bootstrap: ../../../../bootstrap.php
+
+suites:
+    RestApi:
+        actor: CustomerApiTester
+        modules:
+            enabled:
+                - \PyzTest\Shared\Testify\Helper\Environment:
+                      application: GLUE_STOREFRONT
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper:
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\Shared\Propel\Helper\ConnectionHelper
+                - \SprykerTest\Shared\Testify\Helper\DataCleanupHelper
+                - \SprykerTest\Glue\Testify\Helper\GlueRest
+                - \SprykerTest\Glue\Testify\Helper\OpenApi3
+                - \SprykerTest\Glue\Testify\Helper\JsonPath
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+                - \SprykerTest\Shared\Testify\Helper\DependencyHelper
+                - \SprykerTest\Glue\AuthRestApi\Helper\AuthRestApiHelper
+                - Asserts
+                - \SprykerTest\Service\Container\Helper\ContainerHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDependencyHelper
+            config:
+                \SprykerTest\Glue\Testify\Helper\GlueRest:
+                    depends: PhpBrowser
+                    part: Json
+                \SprykerTest\Shared\Testify\Helper\DataCleanupHelper:
+                    cleanup: false
+
+    # Doesn't run correctly on CI ATM wrong application is used, needs deeper investigation why it is different locally.
+    #    StorefrontApi:
+    #        actor: CustomerApiTester
+    #        modules:
+    #            enabled:
+    #                - \SprykerTest\Shared\Testify\Helper\BootstrapHelper:
+    #                      applicationPluginProvider:
+    #                          class: Spryker\Glue\GlueStorefrontApiApplication\GlueStorefrontApiApplicationFactory
+    #                          method: getApplicationPlugins
+    #                - \PyzTest\Shared\Testify\Helper\Environment:
+    #                      application: GLUE_STOREFRONT
+    #                - \SprykerTest\Shared\Testify\Helper\LocatorHelper:
+    #                      projectNamespaces: ['Pyz']
+    #                - \SprykerTest\Shared\Propel\Helper\ConnectionHelper
+    #                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper
+    #                - \SprykerTest\Shared\Testify\Helper\DependencyHelper
+    #                - Asserts
+    #                - \SprykerTest\Service\Container\Helper\ContainerHelper
+    #                - \SprykerTest\Shared\Store\Helper\StoreDependencyHelper
+    #            config:
+    #                \SprykerTest\Shared\Testify\Helper\DataCleanupHelper:
+    #                    cleanup: false
+
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Covers the customer authentication resources, which
+    # are pure Zed-database work — no publish leg needed.
+    # Globally-unique suite name so the shared Glue lane can --skip it; own actor because this
+    # suite enables DB fixture + Propel modules a shared actor name would clobber (last build wins).
+    StorefrontApiIntegration:
+        path: StorefrontApi/Integration
+        actor: CustomerApiIntegrationTester
+        modules:
+            enabled:
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                - \SprykerTest\Client\SecurityBlocker\Helper\SecurityBlockerRedisHelper
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                # isMailFacadeMockEnabled off: the helper's mock is registered under the bare
+                # `FACADE_MAIL` key for every module, so CustomerDataChangeRequest — which uses the
+                # same key — would resolve Customer's bridge and fatal on the return type. The real
+                # mail path runs instead and MailCaptureHelper catches what it sends.
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper:
+                      isMailFacadeMockEnabled: false
+                - \SprykerTest\Zed\CustomerAccess\Helper\CustomerAccessHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Zed\AvailabilityNotification\Helper\AvailabilityNotificationDataHelper
+                - \SprykerTest\Zed\Mail\Helper\MailCaptureHelper
+                - \SprykerApiTest\Glue\Customer\Helper\CustomerFixtureHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                # Skips a test whose #[CoversApiOperation] the application does not serve (a demoshop
+                # without the resource). After ApiPlatformHelper, so the kernel is already booted.
+                - \SprykerApiTest\Glue\ApiPlatform\Helper\ApiOperationAvailabilityHelper

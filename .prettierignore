@@ -1,1 +1,3 @@
 node_modules
+# PHP Codeception tests, checked by the consumers' PHP tooling
+/api/

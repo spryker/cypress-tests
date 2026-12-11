@@ -114,3 +114,7 @@ cypress/downloads/*
 
 # Multiple stores executor results
 tools/scripts/multi-store-runner/results/*
+
+# API tests: Codeception build and run output, regenerated in every consumer
+/api/tests/**/_support/_generated/
+/api/tests/**/_output/
