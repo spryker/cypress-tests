@@ -8,7 +8,7 @@ import { CreateRunRepository } from './create-run-repository';
 export class CreateRunPage extends BackofficePage {
   @inject(CreateRunRepository) private repository: CreateRunRepository;
 
-  protected PAGE_URL = '/product-experience-management/run/create';
+  protected PAGE_URL = '/data-exchange/run/create';
 
   private buildUrl = (importJobReference: string): string =>
     `${this.PAGE_URL}?importJobReference=${encodeURIComponent(importJobReference)}`;
