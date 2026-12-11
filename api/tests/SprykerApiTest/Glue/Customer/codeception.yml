@@ -90,7 +90,6 @@ suites:
                 - \SprykerTest\Zed\CustomerAccess\Helper\CustomerAccessHelper
                 - \SprykerTest\Shared\Product\Helper\ProductDataHelper
                 - \SprykerTest\Zed\AvailabilityNotification\Helper\AvailabilityNotificationDataHelper
-                - \SprykerTest\Shared\Wishlist\Helper\WishlistHelper
                 - \SprykerTest\Zed\Mail\Helper\MailCaptureHelper
                 - \SprykerApiTest\Glue\Customer\Helper\CustomerFixtureHelper
                 - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper

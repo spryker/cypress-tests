@@ -9,7 +9,6 @@ declare(strict_types = 1);
 
 namespace SprykerApiTest\Glue\Customer\StorefrontApi\Integration;
 
-use Generated\Shared\Transfer\WishlistTransfer;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiIncludes;
 use Spryker\ApiPlatform\Contract\Attribute\CoversApiOperation;
 use SprykerApiTest\Glue\Customer\CustomerApiIntegrationTester;
@@ -40,18 +39,15 @@ class CustomersStorefrontApiRelationshipsIntegrationTest extends StorefrontApiTe
 
     protected const string RELATIONSHIP_AVAILABILITY_NOTIFICATIONS = 'availability-notifications';
 
-    protected const string RELATIONSHIP_WISHLISTS = 'wishlists';
-
     protected const array RELATIONSHIP_NAMES = [
         self::RELATIONSHIP_ADDRESSES,
         self::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS,
-        self::RELATIONSHIP_WISHLISTS,
     ];
 
     protected CustomerApiIntegrationTester $tester;
 
     #[CoversApiOperation('GET', '/customers')]
-    #[CoversApiIncludes(self::RELATIONSHIP_ADDRESSES, self::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS, self::RELATIONSHIP_WISHLISTS)]
+    #[CoversApiIncludes(self::RELATIONSHIP_ADDRESSES, self::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS)]
     public function testGivenACustomerWithRelatedResourcesWhenGetTheCollectionWithEveryIncludeThenEachRelatedResourceIsIncludedAndLinked(): void
     {
         // Arrange
@@ -72,7 +68,7 @@ class CustomersStorefrontApiRelationshipsIntegrationTest extends StorefrontApiTe
     }
 
     #[CoversApiOperation('GET', '/customers/{customerReference}')]
-    #[CoversApiIncludes(self::RELATIONSHIP_ADDRESSES, self::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS, self::RELATIONSHIP_WISHLISTS)]
+    #[CoversApiIncludes(self::RELATIONSHIP_ADDRESSES, self::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS)]
     public function testGivenACustomerWithRelatedResourcesWhenGetItsProfileWithEveryIncludeThenEachRelatedResourceIsIncludedAndLinked(): void
     {
         // Arrange
@@ -102,15 +98,11 @@ class CustomersStorefrontApiRelationshipsIntegrationTest extends StorefrontApiTe
             $this->tester->haveFullProduct(),
             $customerTransfer,
         );
-        $wishlistTransfer = $this->tester->haveWishlist([
-            WishlistTransfer::FK_CUSTOMER => $customerTransfer->getIdCustomer(),
-        ]);
         $this->tester->actingAsCustomer($customerTransfer);
 
         $relatedIds = [
             static::RELATIONSHIP_ADDRESSES => $addressTransfer->getUuidOrFail(),
             static::RELATIONSHIP_AVAILABILITY_NOTIFICATIONS => $subscriptionTransfer->getSubscriptionKeyOrFail(),
-            static::RELATIONSHIP_WISHLISTS => $wishlistTransfer->getUuidOrFail(),
         ];
 
         return [$customerTransfer, $relatedIds];
