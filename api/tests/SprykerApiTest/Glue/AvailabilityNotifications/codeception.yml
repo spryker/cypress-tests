@@ -23,6 +23,8 @@ suites:
                 - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
                       environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
                       projectNamespaces: ['Pyz']
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
                 - \SprykerTest\Client\SecurityBlocker\Helper\SecurityBlockerRedisHelper
                 # isMailFacadeMockEnabled off: the helper registers its mock under a bare
                 # `FACADE_MAIL` key for every module, which collides with any other module using

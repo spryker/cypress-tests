@@ -22,6 +22,8 @@ suites:
                 - \SprykerApiTest\Glue\ApiPlatform\Helper\ServedStorefrontApiIntegrationHelper:
                       environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
                       projectNamespaces: ['Pyz']
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
                 - \SprykerTest\Client\SecurityBlocker\Helper\SecurityBlockerRedisHelper
                 - \SprykerTest\ApiPlatform\Helper\ApiLoginHelper
                 - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
