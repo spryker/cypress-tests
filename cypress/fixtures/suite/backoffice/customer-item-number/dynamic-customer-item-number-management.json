@@ -1,0 +1,52 @@
+{
+  "data": {
+    "type": "dynamic-fixtures",
+    "attributes": {
+      "synchronize": true,
+      "operations": [
+        { "type": "helper", "name": "haveUser", "key": "rootUser", "arguments": [{ "password": "change123" }] },
+        { "type": "helper", "name": "addUserToGroup", "arguments": ["#rootUser.id_user", 1] },
+        {
+          "type": "helper",
+          "name": "haveCompany",
+          "key": "company",
+          "arguments": [{ "status": "approved", "is_active": true }]
+        },
+        { "type": "helper", "name": "haveFullProduct", "key": "productToCreate", "arguments": [{}, { "idTaxSet": 1 }] },
+        { "type": "helper", "name": "haveFullProduct", "key": "productToEdit", "arguments": [{}, { "idTaxSet": 1 }] },
+        {
+          "type": "helper",
+          "name": "haveFullProduct",
+          "key": "productToChangeStatus",
+          "arguments": [{}, { "idTaxSet": 1 }]
+        },
+        {
+          "type": "helper",
+          "name": "haveCustomerItemNumberWithResolvedOwner",
+          "key": "customerItemNumberToEdit",
+          "arguments": [
+            {
+              "idCompany": "#company.id_company",
+              "idProductConcrete": "#productToEdit.id_product_concrete",
+              "itemNumber": "CIN-EDIT-1",
+              "isActive": true
+            }
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "haveCustomerItemNumberWithResolvedOwner",
+          "key": "customerItemNumberToChangeStatus",
+          "arguments": [
+            {
+              "idCompany": "#company.id_company",
+              "idProductConcrete": "#productToChangeStatus.id_product_concrete",
+              "itemNumber": "CIN-STATUS-1",
+              "isActive": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

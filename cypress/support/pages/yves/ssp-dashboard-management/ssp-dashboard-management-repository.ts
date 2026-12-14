@@ -12,6 +12,8 @@ export interface SspDashboardManagementRepository {
   getAssetPreviewBlock(): Cypress.Chainable;
   getExpectedStatsColumnBlocks(): string[];
   getPlaceholderImage(): string;
+  getAssetPreviewNativeImageSelector(): string;
+  getAssetPreviewBackgroundImageSelector(): string;
   getFilesBlock(): Cypress.Chainable;
   getFilesBlockTitle(): Cypress.Chainable;
   getNoFilesText(): string;

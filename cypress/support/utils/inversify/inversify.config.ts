@@ -267,6 +267,8 @@ import { B2bMpCheckoutSummaryRecurringOrderRepository } from '../../pages/yves/r
 import { SuiteCustomerGroupFormRepository } from '../../pages/backoffice/customer-group/form/repositories/suite-customer-group-form-repository';
 import { SuiteCustomerGroupViewRepository } from '../../pages/backoffice/customer-group/view/repositories/suite-customer-group-view-repository';
 import { SuiteCustomerGroupListRepository } from '../../pages/backoffice/customer-group/list/repositories/suite-customer-group-list-repository';
+import { SuiteCustomerItemNumberListRepository } from '../../pages/backoffice/customer-item-number/list/repositories/suite-customer-item-number-list-repository';
+import { SuiteCustomerItemNumberFormRepository } from '../../pages/backoffice/customer-item-number/form/repositories/suite-customer-item-number-form-repository';
 import { SuiteCompanyUserInvitationRepository } from '../../pages/yves/company/user-invitation/repositories/suite-company-user-invitation-repository';
 import { B2bMpCompanyUserInvitationRepository } from '../../pages/yves/company/user-invitation/repositories/b2b-mp-company-user-invitation-repository';
 import { SuiteTrackingRepository } from '../../pages/yves/tracking/repositories/suite-tracking-repository';
@@ -342,6 +344,8 @@ const suiteMappings: BindingsMap = {
   [REPOSITORIES.CustomerGroupFormRepository]: SuiteCustomerGroupFormRepository,
   [REPOSITORIES.CustomerGroupViewRepository]: SuiteCustomerGroupViewRepository,
   [REPOSITORIES.CustomerGroupListRepository]: SuiteCustomerGroupListRepository,
+  [REPOSITORIES.CustomerItemNumberListRepository]: SuiteCustomerItemNumberListRepository,
+  [REPOSITORIES.CustomerItemNumberFormRepository]: SuiteCustomerItemNumberFormRepository,
   [REPOSITORIES.CompanyUserInvitationRepository]: SuiteCompanyUserInvitationRepository,
   [REPOSITORIES.QuickOrderRepository]: SuiteQuickOrderRepository,
 };
@@ -562,6 +566,8 @@ const b2bMpMappings: BindingsMap = {
   [REPOSITORIES.CustomerGroupFormRepository]: SuiteCustomerGroupFormRepository,
   [REPOSITORIES.CustomerGroupViewRepository]: SuiteCustomerGroupViewRepository,
   [REPOSITORIES.CustomerGroupListRepository]: SuiteCustomerGroupListRepository,
+  [REPOSITORIES.CustomerItemNumberListRepository]: SuiteCustomerItemNumberListRepository,
+  [REPOSITORIES.CustomerItemNumberFormRepository]: SuiteCustomerItemNumberFormRepository,
   [REPOSITORIES.CompanyUserInvitationRepository]: B2bMpCompanyUserInvitationRepository,
   [REPOSITORIES.QuickOrderRepository]: SuiteQuickOrderRepository,
 };

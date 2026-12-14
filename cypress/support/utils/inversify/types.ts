@@ -64,6 +64,8 @@ export const enum REPOSITORIES {
   CustomerGroupFormRepository = 'CustomerGroupFormRepository',
   CustomerGroupViewRepository = 'CustomerGroupViewRepository',
   CustomerGroupListRepository = 'CustomerGroupListRepository',
+  CustomerItemNumberListRepository = 'CustomerItemNumberListRepository',
+  CustomerItemNumberFormRepository = 'CustomerItemNumberFormRepository',
   CompanyUserInvitationRepository = 'CompanyUserInvitationRepository',
   TrackingRepository = 'TrackingRepository',
   QuickOrderRepository = 'QuickOrderRepository',

@@ -8,7 +8,7 @@ import { CreateJobRepository } from './create-job-repository';
 export class CreateJobPage extends BackofficePage {
   @inject(CreateJobRepository) private repository: CreateJobRepository;
 
-  protected PAGE_URL = '/product-experience-management/job/create';
+  protected PAGE_URL = '/data-exchange/job/create';
 
   createJob = (params: { name: string; description?: string }): void => {
     this.visit();
@@ -20,5 +20,6 @@ export class CreateJobPage extends BackofficePage {
     }
 
     this.repository.getSaveButton().click();
+    cy.location('pathname').should('not.include', '/job/create');
   };
 }
