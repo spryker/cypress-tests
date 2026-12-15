@@ -29,4 +29,8 @@ export class B2bAgentControlBarRepository implements AgentControlBarRepository {
   getEndAssistanceLink = (): Cypress.Chainable => cy.get('agent-control-bar a[href*="_switch_user=_exit"]');
 
   getCustomerAutocompleteUrl = (): string => '**/agent-widget/customer-autocomplete**';
+
+  // Only the header agent control renders this message. Each of its copies has its own popup, so only the opened one is visible.
+  getSwitchCustomerMessage = (): Cypress.Chainable =>
+    cy.get('[data-qa="agent-control-switch-customer-message"]:visible');
 }

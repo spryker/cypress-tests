@@ -5,4 +5,5 @@ export interface AgentControlBarRepository {
   getActiveAssistanceIndicator(): Cypress.Chainable;
   getEndAssistanceLink(): Cypress.Chainable;
   getCustomerAutocompleteUrl(): string;
+  getSwitchCustomerMessage(): Cypress.Chainable;
 }
