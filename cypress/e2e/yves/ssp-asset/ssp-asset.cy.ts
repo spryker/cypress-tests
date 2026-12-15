@@ -111,6 +111,9 @@ const assertTableData = (page: SspAssetListPage, sspAssets: SspAssetRow[]): void
   });
 };
 
+const filterByText = (elements: Cypress.Chainable, text: string): Cypress.Chainable =>
+  elements.filter((_index: number, element: HTMLElement) => (element.textContent ?? '').includes(text));
+
 describe(
   'ssp asset management',
   {
@@ -240,7 +243,8 @@ describe(
       });
 
       assetDetailPage.getAssetTitle().should('contain', staticFixtures.markupValue);
-      assetDetailPage.getInformationValues().should('contain', staticFixtures.markupValue);
+      // Owner, name and serial number each show the markup as text.
+      filterByText(assetDetailPage.getInformationValues(), staticFixtures.markupValue).should('have.length', 3);
       assetDetailPage.getInformationValues().find('b').should('not.exist');
       assetDetailPage.getInformationStatus().should('exist');
     });
@@ -258,7 +262,7 @@ describe(
         },
       });
 
-      assetEditPage.getInformationItems().should('contain', staticFixtures.markupValue);
+      filterByText(assetEditPage.getInformationItems(), staticFixtures.markupValue).should('have.length', 1);
       assetEditPage.getInformationItems().find('b').should('not.exist');
       assetEditPage.getInformationStatus().should('exist');
     });
