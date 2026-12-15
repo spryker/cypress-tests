@@ -289,10 +289,6 @@ export class CheckoutAddressPage extends YvesPage {
     });
   };
 
-  // The caller clicks the service point as soon as this returns, so an exhausted search used to
-  // surface one line later as a bare "element not found" on the finder's list item, with nothing to
-  // say that the search had already been sent SERVICE_POINT_SEARCH_ATTEMPTS times and the queue
-  // drained as often. The status of the last search separates the two causes of the same empty list.
   private describeUnofferedServicePoint = (servicePointName: string, searchStatus?: number): string => {
     const attempts = `${SERVICE_POINT_SEARCH_ATTEMPTS} searches were sent, each after draining the publish and sync queue.`;
     const notOffered = `The service point finder never offered "${servicePointName}" as available.`;

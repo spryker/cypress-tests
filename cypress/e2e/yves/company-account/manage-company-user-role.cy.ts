@@ -43,9 +43,6 @@ describe(
     });
 
     it('customer should be able to assign a user to a company role', (): void => {
-      // The company role carries the permission the acting customer needs to assign anyone at all,
-      // so the test drives the OTHER company user of the company. Unassigning the acting customer
-      // takes that permission away and the assign that follows is answered with 403.
       const idCompanyUser = dynamicFixtures.companyUser.id_company_user;
 
       manageCompanyRoleUserPage.unassignUser(idCompanyUser);
