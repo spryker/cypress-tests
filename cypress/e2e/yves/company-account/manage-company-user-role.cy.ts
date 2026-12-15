@@ -55,7 +55,7 @@ describe(
 
     it('customer should be unable to unassign a company role without a CSRF token', (): void => {
       manageCompanyRoleUserPage
-        .requestUnassignUrl(dynamicFixtures.companyRole.id_company_role, dynamicFixtures.companyUser.id_company_user)
+        .requestUnassignUrl(dynamicFixtures.companyUser.id_company_user, dynamicFixtures.companyRole.id_company_role)
         .then(() => {
           cy.url().should('include', 'error-page/403');
         });

@@ -28,11 +28,7 @@ export class ManageCompanyRoleUserPage extends YvesPage {
 
   requestUnassignUrl = (idCompanyUser: number, idCompanyRole: number): Cypress.Chainable => {
     return cy.visit(
-      '/company/company-role/user/unassign??id-company-user=' +
-        idCompanyUser +
-        '&id-company-role=' +
-        idCompanyRole +
-        '&_token=BAD_TOKEN'
+      `/company/company-role/user/unassign?id-company-user=${idCompanyUser}&id-company-role=${idCompanyRole}&_token=BAD_TOKEN`
     );
   };
 }
