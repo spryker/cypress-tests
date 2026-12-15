@@ -226,6 +226,43 @@ describe(
       });
     });
 
+    it('should render asset and owner business unit values as text on the asset details page', () => {
+      customerLoginScenario.execute({
+        email: dynamicFixtures.customerOfBusinessUnitWithMarkupName.email,
+        password: staticFixtures.defaultPassword,
+        withoutSession: true,
+      });
+
+      assetDetailPage.visit({
+        qs: {
+          reference: dynamicFixtures.assetWithMarkupValues.reference,
+        },
+      });
+
+      assetDetailPage.getAssetTitle().should('contain', staticFixtures.markupValue);
+      assetDetailPage.getInformationValues().should('contain', staticFixtures.markupValue);
+      assetDetailPage.getInformationValues().find('b').should('not.exist');
+      assetDetailPage.getInformationStatus().should('exist');
+    });
+
+    it('should render the owner business unit name as text on the asset edit page', () => {
+      customerLoginScenario.execute({
+        email: dynamicFixtures.customerOfBusinessUnitWithMarkupName.email,
+        password: staticFixtures.defaultPassword,
+        withoutSession: true,
+      });
+
+      assetEditPage.visit({
+        qs: {
+          reference: dynamicFixtures.assetWithMarkupValues.reference,
+        },
+      });
+
+      assetEditPage.getInformationItems().should('contain', staticFixtures.markupValue);
+      assetEditPage.getInformationItems().find('b').should('not.exist');
+      assetEditPage.getInformationStatus().should('exist');
+    });
+
     it('should view asset relations correctly', () => {
       customerLoginScenario.execute({
         email: dynamicFixtures.customer.email,

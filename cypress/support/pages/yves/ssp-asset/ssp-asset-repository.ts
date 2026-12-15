@@ -24,6 +24,10 @@ export interface SspAssetRepository {
   getUnassignLink(): Cypress.Chainable;
   getCreateInquiryButton(): Cypress.Chainable;
   getSspAssetAssignments(): Cypress.Chainable;
+  getSspAssetInformationValues(): Cypress.Chainable;
+  getSspAssetInformationStatus(): Cypress.Chainable;
+  getSspAssetFormInformationItems(): Cypress.Chainable;
+  getSspAssetFormInformationStatus(): Cypress.Chainable;
   getSspAssetServicesButton(): Cypress.Chainable;
   getSspAssetSparePartsButton(): Cypress.Chainable;
   getSspAssetInquiriresTable(): Cypress.Chainable;

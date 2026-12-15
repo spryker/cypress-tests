@@ -454,6 +454,88 @@
         },
         {
           "type": "helper",
+          "name": "haveCompany",
+          "key": "companyWithMarkupBusinessUnit",
+          "arguments": [
+            {
+              "isActive": true,
+              "status": "approved"
+            }
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "haveCompanyBusinessUnit",
+          "key": "businessUnitWithMarkupName",
+          "arguments": [
+            {
+              "fkCompany": "#companyWithMarkupBusinessUnit.id_company",
+              "name": "<b>XSS-CHECK</b>"
+            }
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "haveConfirmedCustomer",
+          "key": "customerOfBusinessUnitWithMarkupName",
+          "arguments": [
+            {
+              "locale_name": "en_US",
+              "password": "change123"
+            }
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "haveCompanyUser",
+          "key": "companyUserOfBusinessUnitWithMarkupName",
+          "arguments": [
+            {
+              "customer": "#customerOfBusinessUnitWithMarkupName",
+              "fkCustomer": "#customerOfBusinessUnitWithMarkupName.id_customer",
+              "fkCompany": "#companyWithMarkupBusinessUnit.id_company",
+              "fkCompanyBusinessUnit": "#businessUnitWithMarkupName.id_company_business_unit"
+            }
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "haveCompanyRoleWithPermissions",
+          "key": "companyWithMarkupBusinessUnitRole",
+          "arguments": [
+            {
+              "isDefault": true,
+              "fkCompany": "#companyWithMarkupBusinessUnit.id_company"
+            },
+            ["#viewCompanySspAssetPermission", "#udateSspAssetPermission"]
+          ]
+        },
+        {
+          "type": "helper",
+          "name": "assignCompanyRoles",
+          "arguments": ["#companyUserOfBusinessUnitWithMarkupName", ["#companyWithMarkupBusinessUnitRole"]]
+        },
+        {
+          "type": "helper",
+          "name": "haveAsset",
+          "key": "assetWithMarkupValues",
+          "arguments": [
+            {
+              "name": "<b>XSS-CHECK</b>",
+              "serialNumber": "<b>XSS-CHECK</b>",
+              "companyBusinessUnit": "#businessUnitWithMarkupName",
+              "businessUnitAssignments": [
+                {
+                  "companyBusinessUnit": {
+                    "idCompanyBusinessUnit": "#businessUnitWithMarkupName.id_company_business_unit"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "helper",
           "name": "haveShipmentType",
           "key": "shipmentType",
           "arguments": [

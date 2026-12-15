@@ -37,6 +37,14 @@ export class SspAssetEditPage extends YvesPage {
   getAssetForm(): Cypress.Chainable {
     return this.repository.getAssetForm();
   }
+
+  getInformationItems(): Cypress.Chainable {
+    return this.repository.getSspAssetFormInformationItems();
+  }
+
+  getInformationStatus(): Cypress.Chainable {
+    return this.repository.getSspAssetFormInformationStatus();
+  }
 }
 
 export interface AssetEditParams {

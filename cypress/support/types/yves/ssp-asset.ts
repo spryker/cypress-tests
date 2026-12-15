@@ -4,6 +4,7 @@ export interface SspAssetStaticFixtures {
   asset: SspAsset;
   defaultPassword: string;
   assetUpdateData: SspAsset;
+  markupValue: string;
 }
 
 export interface SspAssetDynamicFixtures {
@@ -28,6 +29,8 @@ export interface SspAssetDynamicFixtures {
   sspInquiry3: SspInquiry;
   product1: Product;
   product2: Product;
+  customerOfBusinessUnitWithMarkupName: Customer;
+  assetWithMarkupValues: SspAsset;
 }
 export interface CompanyUser {
   id_company_user: number;

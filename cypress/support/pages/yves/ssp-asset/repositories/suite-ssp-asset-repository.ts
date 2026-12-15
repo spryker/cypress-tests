@@ -122,6 +122,22 @@ export class SuiteSspAssetRepository implements SspAssetRepository {
     return cy.get('[data-qa="ssp-asset-assignments"]');
   }
 
+  getSspAssetInformationValues(): Cypress.Chainable {
+    return cy.get('[data-qa="ssp-asset-information-value"]');
+  }
+
+  getSspAssetInformationStatus(): Cypress.Chainable {
+    return cy.get('[data-qa="ssp-asset-information-value"] [data-qa="component status"]');
+  }
+
+  getSspAssetFormInformationItems(): Cypress.Chainable {
+    return cy.get('[data-qa="ssp-asset-form-information-item"]');
+  }
+
+  getSspAssetFormInformationStatus(): Cypress.Chainable {
+    return cy.get('[data-qa="ssp-asset-form-information-item"] [data-qa="component status"]');
+  }
+
   getSspAssetServicesButton(): Cypress.Chainable {
     return cy.get('[data-qa="ssp-asset-services"]');
   }

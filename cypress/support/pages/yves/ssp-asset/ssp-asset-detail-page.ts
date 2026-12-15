@@ -62,6 +62,14 @@ export class SspAssetDetailPage extends YvesPage {
     return this.repository.getSspAssetAssignments();
   }
 
+  getInformationValues(): Cypress.Chainable {
+    return this.repository.getSspAssetInformationValues();
+  }
+
+  getInformationStatus(): Cypress.Chainable {
+    return this.repository.getSspAssetInformationStatus();
+  }
+
   getSspAssetServicesButton(): Cypress.Chainable {
     return this.repository.getSspAssetServicesButton();
   }
