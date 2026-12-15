@@ -62,6 +62,13 @@ export class AgentDashboardPage extends MpPage {
     });
   };
 
+  interceptRequest = (): string => {
+    const alias = 'agentDashboardPageRequest';
+    cy.intercept({ url: this.PAGE_URL }).as(alias);
+
+    return alias;
+  };
+
   assist = (params: AssistParams): void => {
     const findParams = { query: params.query, expectedCount: 1 };
 

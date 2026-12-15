@@ -41,11 +41,10 @@ describe(
       loginPage.visit();
       loginPage.getCaptchaWidget().should('be.visible');
       loginPage.solveCaptcha();
-      cy.intercept('POST', '**/login_check').as('loginCheck');
+      const dashboardRequestAlias = agentDashboardPage.interceptRequest();
       loginPage.login({ username, password: staticFixtures.defaultPassword });
-      cy.wait('@loginCheck');
+      cy.wait(`@${dashboardRequestAlias}`).its('response.statusCode').should('eq', 200);
 
-      agentDashboardPage.visit();
       agentDashboardPage.assertPageLocation();
     });
 
@@ -84,14 +83,13 @@ describe(
       loginPage.assertPageLocation();
 
       loginPage.visit();
-      cy.intercept('POST', '**/login_check').as('otherMerchantAgentLoginCheck');
+      const dashboardRequestAlias = agentDashboardPage.interceptRequest();
       loginPage.login({
         username: dynamicFixtures.otherMerchantAgent.username,
         password: staticFixtures.defaultPassword,
       });
-      cy.wait('@otherMerchantAgentLoginCheck');
+      cy.wait(`@${dashboardRequestAlias}`).its('response.statusCode').should('eq', 200);
 
-      agentDashboardPage.visit();
       agentDashboardPage.assertPageLocation();
     });
 
