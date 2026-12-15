@@ -43,9 +43,14 @@ describe(
     });
 
     it('customer should be able to assign a user to a company role', (): void => {
-      manageCompanyRoleUserPage.unassignUser();
-      manageCompanyRoleUserPage.assignUser();
-      manageCompanyRoleUserPage.getFirstUserUnassignButton().should('be.visible');
+      // The company role carries the permission the acting customer needs to assign anyone at all,
+      // so the test drives the OTHER company user of the company. Unassigning the acting customer
+      // takes that permission away and the assign that follows is answered with 403.
+      const idCompanyUser = dynamicFixtures.companyUser.id_company_user;
+
+      manageCompanyRoleUserPage.unassignUser(idCompanyUser);
+      manageCompanyRoleUserPage.assignUser(idCompanyUser);
+      manageCompanyRoleUserPage.getUserUnassignButton(idCompanyUser).should('be.visible');
     });
 
     it('customer should be unable to unassign a company role without a CSRF token', (): void => {
