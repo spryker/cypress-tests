@@ -62,41 +62,84 @@ if [ -z "$GITHUB_WORKFLOW_RUNNER_REPOSITORY" ]; then
 fi
 
 
-extract_host() {
+# Collect every endpoint of the "groups:" section as "application|host|entry-point".
+# Supports both deploy.yml layouts:
+#   - one application per endpoint (e.g. deploy.spryker-icp.yml), where the
+#     entry-point is usually omitted;
+#   - several endpoints per application, each identified by an explicit
+#     "entry-point:" (e.g. deploy.spryker-sedemo02.yml).
+ENDPOINTS=$(awk '
+    function indent_of(s) { match(s, /^ */); return RLENGTH }
+    function value_of(s) {
+        sub(/^[^:]*:[ \t]*/, "", s); sub(/[ \t]+#.*$/, "", s); gsub(/["\047]/, "", s)
+        return s
+    }
+    function flush() { if (host != "") print app "|" host "|" ep; host = ""; ep = "" }
+
+    # Top-level key: entering or leaving the groups section
+    /^[^ \t#]/ { flush(); in_groups = ($0 ~ /^groups:/); in_ep = 0; app = ""; next }
+    !in_groups { next }
+    /^[ \t]*(#.*)?$/ { next }
+    {
+        ind = indent_of($0)
+        if (in_ep && ind <= ep_ind) { flush(); in_ep = 0 }
+
+        if ($0 ~ /^[ \t]*application:/) { app = value_of($0); next }
+        if ($0 ~ /^[ \t]*endpoints:[ \t]*$/) { flush(); in_ep = 1; ep_ind = ind; host_ind = 0; next }
+
+        if (in_ep) {
+            if (host_ind == 0 || ind == host_ind) {
+                flush()
+                host_ind = ind
+                h = $0; sub(/^[ \t]*/, "", h); sub(/:([ \t].*)?$/, "", h)
+                host = h
+            } else if ($0 ~ /^[ \t]*entry-point:/) {
+                ep = value_of($0)
+            }
+        }
+    }
+    END { flush() }
+    ' "$DEPLOY_FILE")
+
+# find_host <application> <entry-point>
+# Picks the first endpoint matching, in order of priority:
+# 1. the application with the given entry-point;
+# 2. the application without an entry-point (one-application-per-endpoint layout);
+# 3. the given entry-point under any application (several endpoints per application);
+# 4. any endpoint of the application.
+# Application matches win over cross-application entry-point matches because
+# some files reuse an entry-point elsewhere (e.g. glue-storefront uses "Glue").
+find_host() {
     local app_type="$1"
-    awk -v app="$app_type" '
-    $0 ~ "application: " app {found=1}
-    found && $0 ~ "endpoints:" {getline; print; exit}
-    ' "$DEPLOY_FILE" | awk -F: '{gsub(/[ \t]+/, "", $1); print $1}'
+    local entry_point="$2"
+    printf '%s\n' "$ENDPOINTS" | awk -F'|' -v app="$app_type" -v ep="$entry_point" '
+    $1 == app && $3 == ep && m1 == "" { m1 = $2 }
+    $1 == app && $3 == "" && m2 == "" { m2 = $2 }
+    $1 != app && $3 == ep && m3 == "" { m3 = $2 }
+    $1 == app && m4 == "" { m4 = $2 }
+    END { print (m1 != "" ? m1 : m2 != "" ? m2 : m3 != "" ? m3 : m4) }
+    '
 }
 
-# Extract domain names based on application type
-SPRYKER_BE_HOST=$(extract_host "backoffice")
-SPRYKER_MP_HOST=$(extract_host "merchant-portal")
-SPRYKER_API_HOST=$(extract_host "glue")
-SPRYKER_GLUE_BACKEND_HOST=$(extract_host "glue-backend")
-SPRYKER_GLUE_STOREFRONT_HOST=$(extract_host "glue-storefront")
-SPRYKER_FE_HOST=$(awk '
-    /application: yves/ { in_yves=1; next }
-    in_yves && /endpoints:/ { in_endpoints=1; next }
-    in_endpoints && /^[[:space:]]+[^[:space:]]+:[[:space:]]*$/ {
-        match($0, /^[[:space:]]*/)
-        if (endpoint_indent == 0) endpoint_indent=RLENGTH
-        if (RLENGTH == endpoint_indent) {
-            if (host && !skip) { print host; host=""; exit }
-            host=$1; skip=0
-        }
-        next
-    }
-    in_endpoints && /entry-point:/ { skip=1 }
-    END { if (host && !skip) print host }
-    ' "$DEPLOY_FILE" | awk -F: '{gsub(/[ \t]+/, "", $1); print $1}')
+# Extract domain names based on application type / entry point
+SPRYKER_BE_HOST=$(find_host "backoffice" "Backoffice")
+SPRYKER_MP_HOST=$(find_host "merchant-portal" "MerchantPortal")
+SPRYKER_API_HOST=$(find_host "glue" "Glue")
+SPRYKER_GLUE_BACKEND_HOST=$(find_host "glue-backend" "GlueBackend")
+SPRYKER_GLUE_STOREFRONT_HOST=$(find_host "glue-storefront" "GlueStorefront")
+SPRYKER_FE_HOST=$(find_host "yves" "Yves")
 
 BASIC_AUTH_USER=$(awk '
+    # Value after "key:", without a trailing "# comment", whitespace or quotes
+    function value_of(s) {
+        sub(/^[^:]*:[ \t]*/, "", s); sub(/[ \t]+#.*$/, "", s); sub(/[ \t\r]+$/, "", s)
+        gsub(/["\047]/, "", s)
+        return s
+    }
     /engine: basic/ { in_basic=1; next }
     in_basic && /users:/ { in_users=1; next }
-    in_users && /username:/ { v=$0; sub(/.*username:[[:space:]]*/, "", v); user=v }
-    in_users && /password:/ { v=$0; sub(/.*password:[[:space:]]*/, "", v); pass=v }
+    in_users && /username:/ { user=value_of($0) }
+    in_users && /password:/ { pass=value_of($0) }
     in_users && user && pass { print user ":" pass; exit }
     ' "$DEPLOY_FILE")
 
