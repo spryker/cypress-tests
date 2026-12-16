@@ -15,23 +15,20 @@ export class ManageCompanyRoleUserPage extends YvesPage {
     cy.visit(this.PAGE_URL + '?id=' + idCompanyRole, options);
   };
 
-  unassignUser = (): void => {
-    this.repository.getFirstUserUnassignButton().click();
+  unassignUser = (idCompanyUser: number): void => {
+    this.repository.getUserUnassignButton(idCompanyUser).click();
   };
 
-  assignUser = (): void => {
-    this.repository.getFirstUserAssignButton().click();
+  assignUser = (idCompanyUser: number): void => {
+    this.repository.getUserAssignButton(idCompanyUser).click();
   };
 
-  getFirstUserUnassignButton = (): Cypress.Chainable => this.repository.getFirstUserUnassignButton();
+  getUserUnassignButton = (idCompanyUser: number): Cypress.Chainable =>
+    this.repository.getUserUnassignButton(idCompanyUser);
 
   requestUnassignUrl = (idCompanyUser: number, idCompanyRole: number): Cypress.Chainable => {
     return cy.visit(
-      '/company/company-role/user/unassign??id-company-user=' +
-        idCompanyUser +
-        '&id-company-role=' +
-        idCompanyRole +
-        '&_token=BAD_TOKEN'
+      `/company/company-role/user/unassign?id-company-user=${idCompanyUser}&id-company-role=${idCompanyRole}&_token=BAD_TOKEN`
     );
   };
 }

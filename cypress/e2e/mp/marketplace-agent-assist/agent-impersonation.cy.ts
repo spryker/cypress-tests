@@ -76,7 +76,7 @@ describe(
       mpDashboardPage.visit({ failOnStatusCode: false });
       cy.wait(`@${alias}`).then((interception) => {
         if (interception.response) {
-          expect(interception.response.statusCode).to.equal(500);
+          expect(interception.response.statusCode).to.equal(403);
         }
       });
     });

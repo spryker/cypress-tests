@@ -1,4 +1,5 @@
 import { REPOSITORIES, autoWired } from '@utils';
+import { Interception } from 'cypress/types/net-stubbing';
 import { inject, injectable } from 'inversify';
 import { YvesPage } from '@pages/yves';
 import { CheckoutAddressRepository } from './checkout-address-repository';
@@ -267,18 +268,36 @@ export class CheckoutAddressPage extends YvesPage {
     this.repository.getServicePointFinderInput?.().clear();
     cy.wait(`@${emptySearchAlias}`);
     this.repository.getServicePointFinderInput?.().type(servicePointName);
-    cy.wait(`@${searchAlias}`);
 
-    this.getBody().then(($body: JQuery<HTMLElement>) => {
-      const isOffered = Boolean(this.repository.getAvailableServicePointListItems?.($body, servicePointName).length);
+    cy.wait(`@${searchAlias}`).then((search: Interception) => {
+      const searchStatus = search.response?.statusCode;
 
-      if (isOffered || attemptsLeft === 0) {
-        return;
-      }
+      this.getBody().then(($body: JQuery<HTMLElement>) => {
+        const isOffered = Boolean(this.repository.getAvailableServicePointListItems?.($body, servicePointName).length);
 
-      cy.runQueueWorker();
-      this.searchAvailableServicePoint(servicePointName, attemptsLeft - 1);
+        if (isOffered) {
+          return;
+        }
+
+        if (attemptsLeft === 0) {
+          throw new Error(this.describeUnofferedServicePoint(servicePointName, searchStatus));
+        }
+
+        cy.runQueueWorker();
+        this.searchAvailableServicePoint(servicePointName, attemptsLeft - 1);
+      });
     });
+  };
+
+  private describeUnofferedServicePoint = (servicePointName: string, searchStatus?: number): string => {
+    const attempts = `${SERVICE_POINT_SEARCH_ATTEMPTS} searches were sent, each after draining the publish and sync queue.`;
+    const notOffered = `The service point finder never offered "${servicePointName}" as available.`;
+
+    if (searchStatus !== 200) {
+      return `${notOffered} ${attempts} The last one answered with HTTP ${searchStatus}, so the finder rendered no list at all.`;
+    }
+
+    return `${notOffered} ${attempts} The last one answered with HTTP 200, so the finder rendered a list that does not hold it.`;
   };
 
   fillBillingAddress = (): void => {

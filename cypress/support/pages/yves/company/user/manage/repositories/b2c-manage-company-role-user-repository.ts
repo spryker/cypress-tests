@@ -3,8 +3,8 @@ import { ManageCompanyRoleUserRepository } from '../manage-company-role-user-rep
 
 @injectable()
 export class B2cManageCompanyRoleUserRepository implements ManageCompanyRoleUserRepository {
-  getFirstUserUnassignButton = (): Cypress.Chainable =>
-    cy.get('body').find('.role-user-table tr:first-child a[href*="user/unassign"]');
-  getFirstUserAssignButton = (): Cypress.Chainable =>
-    cy.get('body').find('.role-user-table tr:first-child a[href*="user/assign"]');
+  getUserUnassignButton = (idCompanyUser: number): Cypress.Chainable =>
+    cy.get('body').find(`.role-user-table a[href*="user/unassign"][href*="id-company-user=${idCompanyUser}&"]`);
+  getUserAssignButton = (idCompanyUser: number): Cypress.Chainable =>
+    cy.get('body').find(`.role-user-table a[href*="user/assign"][href*="id-company-user=${idCompanyUser}&"]`);
 }
