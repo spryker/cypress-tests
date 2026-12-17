@@ -33,11 +33,14 @@ describe(
     });
 
     // The cookie consent banner is enabled only on some environments, see COOKIE_CONSENT_ENABLED_HOSTS.
-    (isCookieConsentExpected() ? it : it.skip)('guest should see the cookie consent banner (public b2b-mp only)', (): void => {
-      cy.clearCookies();
-      loginPage.visit();
+    (isCookieConsentExpected() ? it : it.skip)(
+      'guest should see the cookie consent banner (public b2b-mp only)',
+      (): void => {
+        cy.clearCookies();
+        loginPage.visit();
 
-      assertCookieConsentBannerIsShown();
-    });
+        assertCookieConsentBannerIsShown();
+      }
+    );
   }
 );
