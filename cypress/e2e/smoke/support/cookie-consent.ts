@@ -60,3 +60,23 @@ export const hideCookieConsentBanners = (): void => {
     injectHidingStyles(win.document);
   });
 };
+
+/**
+ * Hosts of the environments where the HubSpot cookie consent banner is known to be enabled.
+ */
+const COOKIE_CONSENT_ENABLED_HOSTS = ['www.b2b-marketplace-eu.demo-spryker.com'];
+
+export const isCookieConsentExpected = (): boolean =>
+  COOKIE_CONSENT_ENABLED_HOSTS.includes(new URL(Cypress.config('baseUrl') ?? '').hostname);
+
+/**
+ * Asserts that the HubSpot cookie consent banner is actually shown on the current page. Our hiding stylesheet is
+ * removed first, so the banner is checked as a real visitor would see it.
+ */
+export const assertCookieConsentBannerIsShown = (): void => {
+  cy.document().then((doc: Document): void => doc.getElementById(STYLE_ELEMENT_ID)?.remove());
+
+  // The banner is rendered asynchronously by the HubSpot script, so give it some time to appear.
+  cy.get('#hs-eu-cookie-confirmation', { timeout: 20000 }).should('be.visible');
+  cy.get('#hs-eu-confirmation-button').should('be.visible');
+};

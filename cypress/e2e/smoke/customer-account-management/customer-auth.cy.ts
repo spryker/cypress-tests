@@ -1,7 +1,11 @@
 import { container } from '@utils';
 import { LoginPage, CustomerOverviewPage } from '@pages/yves';
 import { CustomerAuthStaticFixtures } from '@interfaces/smoke';
-import { hideCookieConsentBanners } from '../support/cookie-consent';
+import {
+  assertCookieConsentBannerIsShown,
+  hideCookieConsentBanners,
+  isCookieConsentExpected,
+} from '../support/cookie-consent';
 
 hideCookieConsentBanners();
 
@@ -26,6 +30,14 @@ describe(
       loginPage.login({ email: staticFixtures.customer.email, password: staticFixtures.defaultPassword });
 
       customerOverviewPage.assertPageLocation();
+    });
+
+    // The cookie consent banner is enabled only on some environments, see COOKIE_CONSENT_ENABLED_HOSTS.
+    (isCookieConsentExpected() ? it : it.skip)('guest should see the cookie consent banner (public b2b-mp only)', (): void => {
+      cy.clearCookies();
+      loginPage.visit();
+
+      assertCookieConsentBannerIsShown();
     });
   }
 );
