@@ -12,6 +12,8 @@ export class GlossaryListPage extends BackofficePage {
   protected PAGE_URL = '/glossary';
   private readonly TABLE_URL = '**/glossary/index/table**';
 
+  getTableHeaders = (): Chainable => this.repository.getTableHeaders();
+
   clickCreateTranslation = (): void => {
     this.repository.getCreateTranslationButton().click();
   };

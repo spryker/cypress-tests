@@ -68,5 +68,41 @@ describe(
         cy.wrap($textarea).should('have.value', staticFixtures.updatedTranslation);
       });
     });
+
+    it('given the glossary list when it is opened then the key column is labelled Code', (): void => {
+      // Act
+      glossaryListPage.visit();
+
+      // Assert
+      glossaryListPage.getTableHeaders().should('contain.text', staticFixtures.codeLabel);
+    });
+
+    it('given an existing glossary key when a translation is created with the same code then the code field says the code is already in use', (): void => {
+      // Arrange
+      glossaryListPage.visit();
+
+      // Act
+      glossaryListPage.clickCreateTranslation();
+      glossaryFormPage.create({ glossaryKey: existingGlossaryKey, translation: staticFixtures.translation });
+
+      // Assert
+      glossaryFormPage.getGlossaryKeyErrors().should('contain.text', staticFixtures.codeAlreadyInUseMessage);
+    });
+
+    it('given an existing glossary key when its edit page is saved then the code is disabled and unchanged', (): void => {
+      // Arrange
+      glossaryListPage.visit();
+      glossaryListPage.edit(existingGlossaryKey);
+      glossaryFormPage.getGlossaryKeyLabel().should('contain.text', staticFixtures.codeLabel);
+      glossaryFormPage.getGlossaryKeyInput().should('be.disabled');
+
+      // Act
+      glossaryFormPage.update(staticFixtures.updatedTranslation);
+
+      // Assert
+      glossaryListPage.visit();
+      glossaryListPage.edit(existingGlossaryKey);
+      glossaryFormPage.getGlossaryKeyInput().should('be.disabled').and('have.value', existingGlossaryKey);
+    });
   }
 );

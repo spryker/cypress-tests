@@ -24,6 +24,12 @@ export class GlossaryFormPage extends BackofficePage {
 
   getLocaleTextareas = (): Cypress.Chainable => this.repository.getLocaleTextareas();
 
+  getGlossaryKeyInput = (): Cypress.Chainable => this.repository.getGlossaryKeyInput();
+
+  getGlossaryKeyLabel = (): Cypress.Chainable => this.repository.getGlossaryKeyLabel();
+
+  getGlossaryKeyErrors = (): Cypress.Chainable => this.repository.getGlossaryKeyErrors();
+
   private fillEveryLocale = (translation: string): void => {
     // Every locale is filled because the collection is NotBlank and which locales exist
     // depends on the store the repository is running against.

@@ -5,6 +5,8 @@ export interface GlossaryManagementStaticFixtures {
   glossaryKeyPrefix: string;
   translation: string;
   updatedTranslation: string;
+  codeLabel: string;
+  codeAlreadyInUseMessage: string;
 }
 
 export interface GlossaryManagementDynamicFixtures {
