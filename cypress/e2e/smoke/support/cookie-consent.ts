@@ -80,3 +80,35 @@ export const assertCookieConsentBannerIsShown = (): void => {
   cy.get('#hs-eu-cookie-confirmation', { timeout: 20000 }).should('be.visible');
   cy.get('#hs-eu-confirmation-button').should('be.visible');
 };
+
+/**
+ * Accepts all cookies in the HubSpot cookie consent banner and checks that the choice is remembered in a cookie.
+ */
+export const acceptCookieConsent = (): void => {
+  cy.get('#hs-eu-confirmation-button').click();
+
+  cy.get('#hs-eu-cookie-confirmation').should('not.be.visible');
+  cy.getCookie('__hs_cookie_cat_pref').should('exist');
+};
+
+/**
+ * Asserts that the HubSpot cookie consent banner is not shown on the current page because consent was already given.
+ * HubSpot reports the stored consent through its privacy consent listener once it has initialised, which tells us
+ * the banner would already have been rendered if it was going to be.
+ */
+export const assertCookieConsentBannerIsNotShown = (): void => {
+  cy.window()
+    .then(
+      { timeout: 20000 },
+      (win: Cypress.AUTWindow & { _hsp?: unknown[] }) =>
+        new Cypress.Promise<{ allowed: boolean }>((resolve) => {
+          win._hsp = win._hsp ?? [];
+          win._hsp.push(['addPrivacyConsentListener', resolve]);
+        })
+    )
+    .its('allowed')
+    .should('eq', true);
+
+  cy.document().then((doc: Document): void => doc.getElementById(STYLE_ELEMENT_ID)?.remove());
+  cy.get('#hs-eu-cookie-confirmation').should('not.exist');
+};

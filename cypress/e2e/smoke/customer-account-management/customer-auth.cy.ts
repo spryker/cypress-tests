@@ -2,6 +2,8 @@ import { container } from '@utils';
 import { LoginPage, CustomerOverviewPage } from '@pages/yves';
 import { CustomerAuthStaticFixtures } from '@interfaces/smoke';
 import {
+  acceptCookieConsent,
+  assertCookieConsentBannerIsNotShown,
   assertCookieConsentBannerIsShown,
   hideCookieConsentBanners,
   isCookieConsentExpected,
@@ -34,12 +36,16 @@ describe(
 
     // The cookie consent banner is enabled only on some environments, see COOKIE_CONSENT_ENABLED_HOSTS.
     (isCookieConsentExpected() ? it : it.skip)(
-      'guest should see the cookie consent banner (public b2b-mp only)',
+      'guest should see the cookie consent banner and not see it again after accepting cookies (public b2b-mp only)',
       (): void => {
         cy.clearCookies();
         loginPage.visit();
 
         assertCookieConsentBannerIsShown();
+        acceptCookieConsent();
+
+        cy.reload();
+        assertCookieConsentBannerIsNotShown();
       }
     );
   }
