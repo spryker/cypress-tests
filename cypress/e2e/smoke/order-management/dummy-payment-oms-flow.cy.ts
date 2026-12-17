@@ -4,6 +4,9 @@ import { SalesDetailPage, SalesIndexPage } from '@pages/backoffice';
 import { CatalogPage, CustomerOverviewPage, ProductPage } from '@pages/yves';
 import { UserLoginScenario } from '@scenarios/backoffice';
 import { CheckoutScenario, CustomerLoginScenario } from '@scenarios/yves';
+import { hideCookieConsentBanners } from '../support/cookie-consent';
+
+hideCookieConsentBanners();
 
 /**
  * Reminder: Use only static fixtures for smoke tests, don't use dynamic fixtures, cli commands.

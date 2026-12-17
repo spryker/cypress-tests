@@ -2,6 +2,9 @@ import { container } from '@utils';
 import { SspInquiryCreatePage, SspInquiryListPage } from '@pages/yves';
 import { CustomerLoginScenario } from '@scenarios/yves';
 import { SspInquirySmokeStaticFixtures } from '@interfaces/smoke';
+import { hideCookieConsentBanners } from '../support/cookie-consent';
+
+hideCookieConsentBanners();
 
 /**
  * Reminder: Use only static fixtures for smoke tests, don't use dynamic fixtures, cli commands.

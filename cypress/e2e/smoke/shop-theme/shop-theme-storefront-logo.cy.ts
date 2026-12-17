@@ -3,6 +3,9 @@ import { UserLoginScenario } from '@scenarios/backoffice';
 import { ConfigurationPage } from '@pages/backoffice';
 import { HomePage } from '@pages/yves';
 import { ShopThemeSmokeStaticFixtures } from '@interfaces/smoke';
+import { hideCookieConsentBanners } from '../support/cookie-consent';
+
+hideCookieConsentBanners();
 
 /**
  * Reminder: Use only static fixtures for smoke tests, don't use dynamic fixtures, cli commands.
