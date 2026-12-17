@@ -1,6 +1,9 @@
 import { container } from '@utils';
 import { SspAssetCreatePage, SspAssetDetailPage, LoginPage } from '@pages/yves';
 import { SspAssetCreateSmokeStaticFixtures } from '@interfaces/smoke';
+import { hideCookieConsentBanners } from '../support/cookie-consent';
+
+hideCookieConsentBanners();
 
 interface AssetDetailsData {
   reference?: string;

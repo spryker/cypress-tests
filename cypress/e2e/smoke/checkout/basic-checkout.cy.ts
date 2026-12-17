@@ -2,6 +2,9 @@ import { container, getPaymentMethodBasedOnEnv } from '@utils';
 import { CheckoutStaticFixtures } from '@interfaces/smoke';
 import { CatalogPage, CustomerOverviewPage, ProductPage } from '@pages/yves';
 import { CheckoutScenario, CustomerLoginScenario } from '@scenarios/yves';
+import { hideCookieConsentBanners } from '../support/cookie-consent';
+
+hideCookieConsentBanners();
 
 /**
  * Reminder: Use only static fixtures for smoke tests, don't use dynamic fixtures, cli commands.
