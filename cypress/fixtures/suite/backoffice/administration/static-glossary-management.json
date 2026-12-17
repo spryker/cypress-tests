@@ -2,5 +2,7 @@
   "defaultPassword": "change123",
   "glossaryKeyPrefix": "cart.price.test",
   "translation": "This is a sample translation",
-  "updatedTranslation": "This is an updated translation"
+  "updatedTranslation": "This is an updated translation",
+  "codeLabel": "Code",
+  "codeAlreadyInUseMessage": "This code is already in use. Please choose a different code."
 }
