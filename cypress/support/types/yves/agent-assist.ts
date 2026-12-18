@@ -10,3 +10,13 @@ export interface CustomerImpersonationDynamicFixtures {
   agentUser: User;
   product: ProductConcrete;
 }
+
+export interface AgentSwitchCustomerStaticFixtures {
+  defaultPassword: string;
+}
+
+export interface AgentSwitchCustomerDynamicFixtures {
+  markupCustomer: Customer;
+  targetCustomer: Customer;
+  agentUser: User;
+}
