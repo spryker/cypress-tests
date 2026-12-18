@@ -24,10 +24,6 @@ describe(
       ({ dynamicFixtures, staticFixtures } = Cypress.env());
     });
 
-    /**
-     * The assisted customer's last name is the placeholder of the new customer's name, so a second
-     * substitution pass would also replace it and the literal text would be missing.
-     */
     it('given an agent assisting a customer whose name contains markup when the agent picks another customer then the confirmation shows the name as text', (): void => {
       // Arrange
       impersonateCustomerScenario.execute({

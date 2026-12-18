@@ -20,10 +20,6 @@ export class AgentControlBarPage extends YvesPage {
     this.repository.getActiveAssistanceIndicator();
   };
 
-  /**
-   * Picks another customer while one is already assisted. The B2B marketplace agent control then
-   * opens a confirmation that names both customers, and nothing is confirmed here.
-   */
   pickCustomerToSwitchTo = (email: string): void => {
     this.pickCustomer(email);
   };
@@ -48,8 +44,6 @@ export class AgentControlBarPage extends YvesPage {
     this.repository.getCustomerSearchInput().clear({ force: true });
     this.repository.getCustomerSearchInput().type(email, { force: true });
 
-    // The suggestion list is rendered from this response, so waiting on it removes the race
-    // between typing and the list appearing.
     cy.wait(`@${alias}`);
 
     this.repository.getSuggestion(email).click({ force: true });

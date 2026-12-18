@@ -18,7 +18,6 @@ export class B2cAgentControlBarRepository implements AgentControlBarRepository {
 
   getCustomerAutocompleteUrl = (): string => '**/agent-widget/customer-autocomplete**';
 
-  // The classic bar confirms without naming the customers; only the B2B marketplace agent control renders this message.
   getSwitchCustomerMessage = (): Cypress.Chainable =>
     cy.get('[data-qa="agent-control-switch-customer-message"]:visible');
 }
