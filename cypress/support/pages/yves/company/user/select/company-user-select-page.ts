@@ -15,7 +15,7 @@ export class CompanyUserSelectPage extends YvesPage {
   getActiveBusinessUnit = (): Cypress.Chainable => this.repository.getActiveBusinessUnit();
 
   selectBusinessUnit = (params: SelectBusinessUnitParams): void => {
-    this.repository.getBusinessUnitSelect().select(params.idCompanyUser.toString(), { force: true });
+    this.repository.selectBusinessUnit(params.idCompanyUser);
     this.repository.getSubmitButton().click();
   };
 }
