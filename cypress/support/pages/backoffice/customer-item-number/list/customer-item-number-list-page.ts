@@ -40,11 +40,24 @@ export class CustomerItemNumberListPage extends BackofficePage {
     this.findRowByProductSku(sku).find(this.repository.getEditButtonSelector()).click();
   };
 
-  activate = (sku: string): void => {
-    this.findRowByProductSku(sku).find(this.repository.getActivateButtonSelector()).click();
+  activate = (sku: string): string => {
+    return this.changeStatus(sku, this.repository.getActivateButtonSelector());
   };
 
-  deactivate = (sku: string): void => {
-    this.findRowByProductSku(sku).find(this.repository.getDeactivateButtonSelector()).click();
+  deactivate = (sku: string): string => {
+    return this.changeStatus(sku, this.repository.getDeactivateButtonSelector());
+  };
+
+  /**
+   * A status change redirects back to the list the same way a save does, so the spec is handed the alias of
+   * the request and can let the server finish before looking for the message it produced.
+   */
+  private changeStatus = (sku: string, buttonSelector: string): string => {
+    const statusChangeAlias = this.faker.string.uuid();
+
+    cy.intercept('POST', this.repository.getStatusChangeUrl()).as(statusChangeAlias);
+    this.findRowByProductSku(sku).find(buttonSelector).click();
+
+    return statusChangeAlias;
   };
 }

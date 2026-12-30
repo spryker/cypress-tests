@@ -5,4 +5,5 @@ export interface CustomerItemNumberListRepository {
   getActivateButtonSelector(): string;
   getDeactivateButtonSelector(): string;
   getTableUrl(): string;
+  getStatusChangeUrl(): string;
 }

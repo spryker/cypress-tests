@@ -27,6 +27,11 @@ export class SuiteCustomerItemNumberFormRepository implements CustomerItemNumber
     return cy.get('[data-qa="submit-button"]');
   }
 
+  // The create and the edit page both submit to the address they are served from.
+  getSaveUrl(): string {
+    return '**/product-experience-management/customer-item-number/{create,edit}*';
+  }
+
   getCompanySuggestUrl(): string {
     return '**/company-gui/suggest*';
   }
