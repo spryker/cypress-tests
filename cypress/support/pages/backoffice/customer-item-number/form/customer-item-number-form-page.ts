@@ -50,11 +50,6 @@ export class CustomerItemNumberFormPage extends BackofficePage {
     this.repository.getStatusSelect().select(statusLabel, { force: true });
   };
 
-  /**
-   * The save answers with a redirect, and the message the spec looks for afterwards only renders once that
-   * round trip and the list page behind it are done. Returning the alias of the request lets the spec wait
-   * for the server before the message gets its own timeout, instead of spending that timeout on the save.
-   */
   save = (): string => {
     const saveAlias = this.faker.string.uuid();
 

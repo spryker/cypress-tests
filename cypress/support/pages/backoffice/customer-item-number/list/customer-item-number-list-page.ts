@@ -48,10 +48,6 @@ export class CustomerItemNumberListPage extends BackofficePage {
     return this.changeStatus(sku, this.repository.getDeactivateButtonSelector());
   };
 
-  /**
-   * A status change redirects back to the list the same way a save does, so the spec is handed the alias of
-   * the request and can let the server finish before looking for the message it produced.
-   */
   private changeStatus = (sku: string, buttonSelector: string): string => {
     const statusChangeAlias = this.faker.string.uuid();
 

@@ -55,8 +55,6 @@ describe(
       });
       const createAlias = customerItemNumberFormPage.save();
 
-      // The form is only accepted when the controller answers with a redirect, so waiting for the response
-      // keeps the save out of the message's timeout and tells a rejected form apart from a missing message.
       cy.wait(`@${createAlias}`).its('response.statusCode').should('eq', 302);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
       customerItemNumberListPage
@@ -83,8 +81,6 @@ describe(
       customerItemNumberListPage.visit();
       const deactivateAlias = customerItemNumberListPage.deactivate(dynamicFixtures.productToChangeStatus.sku);
 
-      // A status change redirects to the list whether it succeeded or failed, so the status code says
-      // nothing here and the wait is only there to let the server finish before the message is looked for.
       cy.wait(`@${deactivateAlias}`);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
 
