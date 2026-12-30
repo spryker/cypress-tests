@@ -28,4 +28,8 @@ export class SuiteCustomerItemNumberListRepository implements CustomerItemNumber
   getTableUrl(): string {
     return '**/customer-item-number/table**';
   }
+
+  getStatusChangeUrl(): string {
+    return '**/product-experience-management/customer-item-number/{activate,deactivate}*';
+  }
 }

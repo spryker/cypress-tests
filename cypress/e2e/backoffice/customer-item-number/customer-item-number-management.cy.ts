@@ -53,8 +53,9 @@ describe(
         sku: dynamicFixtures.productToCreate.sku,
         name: dynamicFixtures.productToCreate.localized_attributes[0].name,
       });
-      customerItemNumberFormPage.save();
+      const createAlias = customerItemNumberFormPage.save();
 
+      cy.wait(`@${createAlias}`).its('response.statusCode').should('eq', 302);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
       customerItemNumberListPage
         .findRowByProductSku(dynamicFixtures.productToCreate.sku)
@@ -66,8 +67,9 @@ describe(
       customerItemNumberListPage.openEditPage(dynamicFixtures.productToEdit.sku);
 
       customerItemNumberFormPage.fillItemNumber(staticFixtures.itemNumberAfterEdit);
-      customerItemNumberFormPage.save();
+      const editAlias = customerItemNumberFormPage.save();
 
+      cy.wait(`@${editAlias}`).its('response.statusCode').should('eq', 302);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
       customerItemNumberListPage
         .findRowByProductSku(dynamicFixtures.productToEdit.sku)
@@ -77,10 +79,14 @@ describe(
 
     it('backoffice user should be able to deactivate an item number and activate it again', (): void => {
       customerItemNumberListPage.visit();
-      customerItemNumberListPage.deactivate(dynamicFixtures.productToChangeStatus.sku);
+      const deactivateAlias = customerItemNumberListPage.deactivate(dynamicFixtures.productToChangeStatus.sku);
+
+      cy.wait(`@${deactivateAlias}`);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
 
-      customerItemNumberListPage.activate(dynamicFixtures.productToChangeStatus.sku);
+      const activateAlias = customerItemNumberListPage.activate(dynamicFixtures.productToChangeStatus.sku);
+
+      cy.wait(`@${activateAlias}`);
       customerItemNumberListPage.getSuccessMessage().should('be.visible');
     });
   }

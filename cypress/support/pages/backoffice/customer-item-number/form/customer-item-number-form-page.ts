@@ -50,8 +50,13 @@ export class CustomerItemNumberFormPage extends BackofficePage {
     this.repository.getStatusSelect().select(statusLabel, { force: true });
   };
 
-  save = (): void => {
+  save = (): string => {
+    const saveAlias = this.faker.string.uuid();
+
+    cy.intercept('POST', this.repository.getSaveUrl()).as(saveAlias);
     this.repository.getSaveButton().click();
+
+    return saveAlias;
   };
 
   /**
